@@ -3,17 +3,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><title>NoBS</title>
 <style>
-:root{--bg:#0b0c0d;--fg:#f1f2f3;--mut:#8b9096;--card:#17191b;--acc:#3ecf8e;color-scheme:dark}
+:root{--bg:#0a0d14;--fg:#eef1f6;--mut:#8f98a8;--card:#151b27;--acc:#2f4a7d;color-scheme:dark}
 body{margin:0 auto;max-width:480px;background:var(--bg);color:var(--fg);font:17px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top) 16px 110px}
 button,input,select{font:inherit;color:inherit;border:0;border-radius:12px;background:var(--card);padding:12px;min-height:48px;box-sizing:border-box}
 input,select{width:100%;margin:4px 0 10px}input[type=checkbox]{width:28px;min-height:28px}
-button{cursor:pointer}.p{background:var(--acc);color:#06130d;width:100%;font-weight:600;margin:6px 0}
+button{cursor:pointer}.p{background:var(--acc);color:#fff;width:100%;font-weight:600;margin:6px 0}
 .c{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}.r{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .c button,.c input,.c select{background:var(--bg)}.c .p{background:var(--acc)}.m{color:var(--mut);font-size:14px}
 .st input{text-align:center;margin:0;min-width:0}.st button{min-width:56px;font-size:22px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--bg);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-nav button{flex:1;font-size:14px;background:none}nav .on{color:var(--acc);font-weight:700}
-.g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.g b{background:var(--acc);color:#06130d;border-radius:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;background:var(--bg);padding:8px 12px calc(8px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;border-top:1px solid var(--card)}
+nav button{flex:1;font-size:14px;background:var(--card);min-height:52px;border:1px solid transparent}nav .on{background:var(--acc);color:#fff;font-weight:700}.sm{min-height:40px;padding:6px 12px}.sm.p{width:auto}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.g b{background:var(--acc);color:#fff;border-radius:8px}
 #msg{position:fixed;bottom:90px;left:16px;right:16px;background:var(--fg);color:var(--bg);padding:12px;border-radius:12px;display:none;text-align:center}
 </style></head><body><main id="app">Loading…</main><div id="msg" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -107,13 +107,21 @@ function progress(){
  const pace=L.filter(w=>t=='cardio'&&w.data.dist).map(w=>w.data.min/(w.data.dist*df()));
  if(pace.length)h+=`<p>Best pace: ${clock(Math.min(...pace))} /${du()}</p>`;
  return h+'<h3>History</h3>'+[...L].reverse().slice(0,20).map(w=>`<div class="c r"><div>${w.day}<div class="m">${esc(desc(w.data))} ${esc(w.data.feel||'')} ${esc(w.data.note||'')}</div></div><button data-a="del" data-i="${w.id}">✕</button></div>`).join('')}
-async function friends(){
- const all=ok(await sb.from('profiles').select('*')),m=today().slice(0,7);if(tab!='friends')return;
- const board=(t,k,u)=>`<div class="c"><b>${t}</b>${all.map(p=>[p.name,p.stats.month==m?p.stats[k]:0]).sort((a,b)=>b[1]-a[1]).map((x,i)=>`<div class="r"><span>${i+1}. ${esc(x[0])}</span><span>${x[1]}${u}</span></div>`).join('')}</div>`;
- app.querySelector('#f').innerHTML=board('Consistency (own weekly goal)','consistency','%')+board('Personal improvement','improved',' beaten')+board('Most workout days','days',' days')+'<h3>Members</h3>'+all.filter(p=>p.id!=me).map(p=>`<button class="c r" style="width:100%" data-a="person" data-i="${p.id}"><span>${esc(p.name)}</span><span>›</span></button>`).join('')}
+async function friends(q=''){
+ const all=ok(await sb.from('profiles').select('*')),fr=ok(await sb.from('friendships').select('*')),m=today().slice(0,7);if(tab!='friends')return;
+ const nm=id=>esc(all.find(p=>p.id==id)?.name||'?'),other=f=>f.a==me?f.b:f.a;
+ const mine=fr.filter(f=>f.status=='accepted'),inc=fr.filter(f=>f.status=='pending'&&f.b==me),out=fr.filter(f=>f.status=='pending'&&f.a==me);
+ const ids=new Set([me,...mine.map(other)]),rows=all.filter(p=>ids.has(p.id));
+ const board=(t,k,u)=>`<div class="c"><b>${t}</b>${rows.map(p=>[p.name,p.stats.month==m?p.stats[k]:0]).sort((a,b)=>b[1]-a[1]).map((x,i)=>`<div class="r"><span>${i+1}. ${esc(x[0])}</span><span>${x[1]}${u}</span></div>`).join('')}</div>`;
+ const known=new Set([me,...fr.map(other)]),hits=q?all.filter(p=>!known.has(p.id)&&p.name.toLowerCase().includes(q.toLowerCase())):[];
+ app.querySelector('#f').innerHTML=(inc.length?'<h3>Requests</h3>'+inc.map(f=>`<div class="c r"><span>${nm(f.a)}</span><span><button class="sm p" data-a="accept" data-i="${f.a}">Accept</button> <button class="sm" data-a="unfriend" data-i="${f.a}">Decline</button></span></div>`).join(''):'')
+ +board('Consistency (own weekly goal)','consistency','%')+board('Personal improvement','improved',' beaten')+board('Most workout days','days',' days')
+ +'<h3>Friends</h3>'+(mine.length?mine.map(f=>`<button class="c r" style="width:100%" data-a="person" data-i="${other(f)}"><span>${nm(other(f))}</span><span>›</span></button>`).join(''):'<p class="m">No friends yet. Search for a member below.</p>')
+ +out.map(f=>`<div class="c r"><span>${nm(f.b)} <span class="m">· waiting</span></span><button class="sm" data-a="unfriend" data-i="${f.b}">Cancel</button></div>`).join('')
+ +'<h3>Find members</h3><input id="q" placeholder="Search by name" value="'+esc(q)+'">'+hits.map(p=>`<div class="c r"><span>${esc(p.name)}</span><button class="sm p" data-a="addfriend" data-i="${p.id}">Add</button></div>`).join('')+(q&&!hits.length?'<p class="m">No one found.</p>':'')}
 function settings(){
  const tog=(k,l)=>`<label class="c r">${l}<input type="checkbox" data-p="${k}" ${P[k]?'checked':''}></label>`;
- return `<h2>Settings</h2><div class="m">Weekly goal (days)</div><input type="number" min="1" max="7" data-p="goal" value="${P.goal}"><h3>Workout days</h3>${[1,2,3,4,5,6,0].map(i=>`<div class="c"><label class="r">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]}<input type="checkbox" data-d="${i}" ${P.days[i]!=null?'checked':''}></label>${P.days[i]!=null?`<input data-n="${i}" placeholder="Plan, e.g. Legs" value="${esc(P.days[i])}">`:''}</div>`).join('')}<input type="time" data-p="time" value="${P.time}"><button class="p" data-a="ics">Add reminders to my calendar</button>
+ return `<h2>Settings</h2><div class="m">Your name</div><input id="newname" maxlength="30" value="${esc(prof.name)}"><button class="p" data-a="rename">Save name</button><div class="m">Weekly goal (days)</div><input type="number" min="1" max="7" data-p="goal" value="${P.goal}"><h3>Workout days</h3>${[1,2,3,4,5,6,0].map(i=>`<div class="c"><label class="r">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]}<input type="checkbox" data-d="${i}" ${P.days[i]!=null?'checked':''}></label>${P.days[i]!=null?`<input data-n="${i}" placeholder="Plan, e.g. Legs" value="${esc(P.days[i])}">`:''}</div>`).join('')}<input type="time" data-p="time" value="${P.time}"><button class="p" data-a="ics">Add reminders to my calendar</button>
  <h3>Units</h3><label class="c r">Use kg (off = lb)<input type="checkbox" data-p="kg" ${P.kg?'checked':''}></label>${tog('km','Use km (off = miles)')}
  <h3>Privacy</h3><p class="m">Your history is private. To share it, open a person under Friends. Members always see your name and leaderboard scores.</p>
  <h3>Extras</h3>${tog('rest','Rest timer')}${tog('badges','Badges')}${tog('notes','Notes & how it felt')}${tog('templates','Templates')}${tog('adv','Advanced lifting')}
@@ -133,6 +141,10 @@ async function person(id){
  if(tab!='friends')return;
  app.querySelector('#f').innerHTML=`<h3>${esc(p.name)}</h3><label class="c r">Let ${esc(p.name)} see my history<input type="checkbox" data-share="${id}" ${on?'checked':''}></label>`+(h.length?h.map(w=>`<div class="c">${w.day} · <b>${esc(w.data.ex)}</b><div class="m">${esc(desc(w.data))}</div></div>`).join(''):'<p class="m">Nothing to show. They have not shared with you, or have no workouts yet.</p>')}
 const act={
+ async addfriend(b){ok(await sb.from('friendships').insert({a:me,b:b.dataset.i}));say('Request sent');await friends(val('q'))},
+ async accept(b){ok(await sb.from('friendships').update({status:'accepted'}).eq('a',b.dataset.i).eq('b',me));await friends()},
+ async unfriend(b){const o=b.dataset.i;ok(await sb.from('friendships').delete().or(`and(a.eq.${me},b.eq.${o}),and(a.eq.${o},b.eq.${me})`));ok(await sb.from('shares').delete().eq('owner',me).eq('viewer',o));await friends()},
+ async rename(){const n=val('newname').trim();if(!n)return say('Write a name');ok(await sb.from('profiles').update({name:n.slice(0,30)}).eq('id',me));prof.name=n.slice(0,30);say('Name saved ✓');render()},
  async person(b){await person(b.dataset.i)},
  async login(){ok(await sb.auth.signInWithPassword({email:val('em'),password:val('pw')}))},
  async signup(){const d=ok(await sb.auth.signUp({email:val('em'),password:val('pw')}));if(!d.session)say('Email confirmation is still on. Ask the app owner.')},
@@ -155,6 +167,7 @@ const act={
  backup(){file('workout-backup-'+today()+'.json',JSON.stringify({profile:prof.name,settings:P,workouts:W},null,2))},
  async out(){await sb.auth.signOut()}};
 app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;b.disabled=true;try{await act[b.dataset.a](b)}catch(x){say(x.message||'Something went wrong')}b.disabled=false});
+app.addEventListener('input',e=>{if(e.target.id=='q'){clearTimeout(window.qt);window.qt=setTimeout(()=>friends(e.target.value.trim()).then(()=>{const q=$('q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}),350)}});
 app.addEventListener('change',async e=>{const t=e.target,d=t.dataset,v=t.type=='checkbox'?t.checked:t.value;
  if(d.share){try{ok(await(v?sb.from('shares').upsert({owner:me,viewer:d.share}):sb.from('shares').delete().eq('owner',me).eq('viewer',d.share)))}catch(x){t.checked=!v}return}
  if(d.k){setVal(d.k,v);if(d.k!='note')render();return}
