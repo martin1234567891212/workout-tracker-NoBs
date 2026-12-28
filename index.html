@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><title>NoBS</title>
 <style>
-:root{--bg:#0a0d14;--fg:#eef1f6;--mut:#8f98a8;--card:#151b27;--acc:#2f4a7d;color-scheme:dark}
+:root{--bg:#0a0d14;--fg:#eef1f6;--mut:#8f98a8;--card:#151b27;--acc:#2f4a7d;color-scheme:dark;accent-color:#2f4a7d}
 body{margin:0 auto;max-width:480px;background:var(--bg);color:var(--fg);font:17px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top) 16px 110px}
 button,input,select{font:inherit;color:inherit;border:0;border-radius:12px;background:var(--card);padding:12px;min-height:48px;box-sizing:border-box}
 input,select{width:100%;margin:4px 0 10px}input[type=checkbox]{width:28px;min-height:28px}
@@ -23,7 +23,7 @@ const sb=window.supabase&&supabase.createClient('https://mtxkeyubucuibssszhoa.su
 const EX={lift:['Bench press','Squat','Deadlift','Overhead press','Barbell row','Lat pulldown','Leg press','Biceps curl'],cardio:['Running','Walking','Cycling','Rowing','Swimming'],body:['Push-up','Pull-up','Sit-up','Bodyweight squat','Lunge','Dip','Plank (time)','Wall sit (time)'],class:['Football','Yoga','Spinning','Dance class','Climbing','Skiing']};
 const TYPES={lift:'Weightlifting',cardio:'Running & cardio',body:'Calisthenics & home',class:'Classes & sports'};
 const DEF={goal:3,days:{},time:'18:00',kg:true,km:true,share:false,rest:false,badges:false,notes:false,templates:false,adv:false,custom:[],tpl:[]};
-let me,prof,P={...DEF},W=[],tab='home',cur=null,mon=new Date(),timer;
+let S=[],N={},F=[],plan=null,sid=null,me,prof,P={...DEF},W=[],tab='home',cur=null,mon=new Date(),timer;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10),today=()=>iso(new Date());
 const weekOf=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
@@ -63,17 +63,34 @@ async function load(){
  const p=ok(await sb.from('profiles').select('*').eq('id',me));prof=p[0];if(!prof)return joinView();
  const s=ok(await sb.from('prefs').select('data').eq('id',me));P={...DEF,...s[0]?.data};
  W=[];for(let i=0;;i+=1000){const r=ok(await sb.from('workouts').select('*').eq('user_id',me).order('day',{ascending:false}).order('created_at',{ascending:false}).range(i,i+999));W.push(...r);if(r.length<1000)break}
- render();publish()}
+ await loadPlans();render();publish()}
 async function savePrefs(){ok(await sb.from('prefs').upsert({id:me,data:P}));await publish()}
 async function add(data,day=today()){
  const r=ok(await sb.from('workouts').insert({day,data}).select());W.unshift(r[0]);W.sort((a,b)=>b.day.localeCompare(a.day));say('Saved ✓');await publish()}
+async function loadPlans(){
+ S=ok(await sb.from('sessions').select('*').order('day'));
+ N=Object.fromEntries(ok(await sb.from('profiles').select('id,name')).map(p=>[p.id,p.name]));
+ F=ok(await sb.from('friendships').select('*').eq('status','accepted')).map(f=>f.a==me?f.b:f.a)}
+const allEx=()=>Object.keys(TYPES).flatMap(t=>[...EX[t],...P.custom.filter(c=>c.t==t).map(c=>c.n)].map(e=>[t,e]));
+const myLog=(s,e)=>W.find(w=>w.data.session==s&&w.data.ex==e);
+function planView(){
+ return `<button data-a="tab" data-t="home">‹ Back</button><h2>Plan a workout</h2><div class="m">Date</div><input type="date" data-plan="day" value="${plan.day}" min="${today()}"><input data-plan="title" maxlength="60" placeholder="Name, e.g. Chest day" value="${esc(plan.title)}">
+ <h3>Exercises</h3>${plan.items.map((x,i)=>`<div class="c r"><span>${esc(x.ex)}</span><button class="sm" data-a="dropex" data-i="${i}">✕</button></div>`).join('')}<select data-plan="add"><option value="">＋ Add exercise</option>${allEx().map((x,i)=>`<option value="${i}">${esc(x[1])}</option>`).join('')}</select>
+ <h3>Train with</h3>${F.length?F.map(f=>`<label class="c r">${esc(N[f]||'?')}<input type="checkbox" data-invite="${f}" ${plan.invited.includes(f)?'checked':''}></label>`).join(''):'<p class="m">Add friends under Friends to invite them.</p>'}<button class="p" data-a="saveplan">Save plan</button>`}
+function sessionView(){
+ const s=S.find(x=>x.id==sid);if(!s)return '<p>Not found.</p><button data-a="tab" data-t="home">‹ Back</button>';
+ const later=s.day>today();
+ return `<button data-a="tab" data-t="home">‹ Back</button><h2>${esc(s.title)}</h2><p class="m">${s.day}${later?' · you can log it on the day':''}</p><div class="c">${[s.owner,...s.invited].map(u=>`<div class="r"><span>${esc(u==me?'You':N[u]||'?')}</span><span class="m">${s.done.includes(u)?'✓ logged':'not yet'}</span></div>`).join('')}</div>`
+ +s.items.map((x,i)=>{const l=myLog(s.id,x.ex);return `<div class="c r"><div><b>${esc(x.ex)}</b><div class="m">${l?'✓ '+esc(desc(l.data)):last(x.ex)?'Last: '+esc(desc(last(x.ex).data)):''}</div></div>${later?'':`<button class="sm p" data-a="logitem" data-i="${i}">${l?'Again':'Log'}</button>`}</div>`}).join('')
+ +(s.owner==me?`<button data-a="delplan">Delete plan</button>`:'')}
+const planList=()=>{const L=S.filter(s=>s.day>=today());return `<button class="p" data-a="newplan">Plan a workout</button>`+(L.length?'<h3>Planned</h3>'+L.map(s=>`<button class="c r" style="width:100%" data-a="opensession" data-i="${s.id}"><span><b>${esc(s.title)}</b><div class="m">${s.day==today()?'Today':s.day}${s.invited.length?' · with '+esc([s.owner,...s.invited].filter(u=>u!=me).map(u=>N[u]||'?').join(', ')):''}</div></span><span>›</span></button>`).join(''):'')};
 function authView(){app.innerHTML=`<h1>NoBS</h1><input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password (8+ characters)"><button class="p" data-a="login">Log in</button><button class="p" data-a="signup">Create account</button>`}
 function joinView(){app.innerHTML=`<h1>Join your group</h1><input id="nm" placeholder="Your name" maxlength="30"><input id="code" placeholder="Invite code"><button class="p" data-a="join">Join</button>`}
 const last=ex=>W.find(w=>w.data.ex==ex);
 function start(type,ex,from){
  const l=from||last(ex)?.data;
  cur=l?JSON.parse(JSON.stringify(l)):{type,ex,sets:[{r:timed(ex)?30:8,w:type=='lift'?20:0}],dist:3,min:type=='class'?60:20,effort:5};
- delete cur.note;delete cur.feel;tab='log';render()}
+ delete cur.note;delete cur.feel;delete cur.session;tab='log';render()}
 const step=(k,l,v,s)=>`<div class="m">${l}</div><div class="r st"><button data-a="step" data-k="${k}" data-s="${-s}">−</button><input type="number" inputmode="decimal" data-k="${k}" value="${v}"><button data-a="step" data-k="${k}" data-s="${s}">+</button></div>`;
 function logView(){
  if(!cur){const all=Object.entries(TYPES).map(([t,n])=>`<h3>${n}</h3>`+[...EX[t],...P.custom.filter(c=>c.t==t).map(c=>c.n)].map(e=>`<button data-a="pick" data-t="${t}" data-e="${esc(e)}">${esc(e)}</button> `).join('')).join('');
@@ -85,11 +102,11 @@ function logView(){
  else h+=d.sets.map((s,i)=>`<div class="c"><b>Set ${i+1}</b>${step(i+'.r',timed(d.ex)?'Seconds':'Reps',s.r,timed(d.ex)?5:1)}${step(i+'.w',(d.type=='body'?'Added weight ':'Weight ')+wu(),rnd(s.w*wf()),P.kg?2.5:5)}${P.adv?step(i+'.rpe','Effort RPE (0 = skip)',s.rpe||0,.5)+`<label class="r">Warm-up set<input type="checkbox" data-k="${i}.warm" ${s.warm?'checked':''}></label>`:''}</div>`).join('')+`<div class="r"><button data-a="addset">+ Set</button><button data-a="delset">− Set</button>${P.rest?'<button data-a="rest" id="rest">Rest 90 s</button>':''}</div>`;
  if(P.adv&&d.type=='lift')h+=`<p class="m">Volume ${rnd(work(d).reduce((a,s)=>a+s.r*s.w,0)*wf())} ${wu()} · Est. 1-rep max ${rnd(Math.max(0,...work(d).map(s=>s.w*(1+s.r/30)))*wf())} ${wu()}</p>`;
  if(P.notes)h+=`<input id="note" placeholder="Notes" value="${esc(d.note||'')}" data-k="note"><select data-k="feel"><option value="">How did it feel?</option>${['Great','Good','Okay','Hard','Bad'].map(f=>`<option ${d.feel==f?'selected':''}>${f}</option>`).join('')}</select>`;
- h+=`<div class="m">Date</div><input type="date" id="day" value="${today()}" max="${today()}"><button class="p" data-a="save">Save workout</button>`;
+ h+=`<div class="m">Date</div><input type="date" id="day" value="${d.day||today()}" max="${today()}"><button class="p" data-a="save">Save workout</button>`;
  if(P.templates)h+=`<button data-a="tpl">Save as template</button>`;return h}
 function home(){
  const set=days(),wd=new Date().getDay(),plan=P.days[wd],names=[...new Set(W.map(w=>w.data.ex))].slice(0,5),n=[...set].filter(d=>weekOf(d)==weekOf(today())).length;
- let h=`<h2>Hi ${esc(prof.name)}</h2><div class="c"><b>${plan!=null?'Today: '+esc(plan||'workout day'):'Today: rest day'}</b><div class="m">This week ${n}/${P.goal} · Streak ${streak(set,P.goal)} week(s)</div></div><button class="p" data-a="tab" data-t="log">＋ Log workout</button>`;
+ let h=`<h2>Hi ${esc(prof.name)}</h2><div class="c"><b>${plan!=null?'Today: '+esc(plan||'workout day'):'Today: rest day'}</b><div class="m">This week ${n}/${P.goal} · Streak ${streak(set,P.goal)} week(s)</div></div><button class="p" data-a="tab" data-t="log">＋ Log workout</button>`+planList();
  h+=names.map(e=>`<div class="c r"><div><b>${esc(e)}</b><div class="m">${esc(desc(last(e).data))}</div></div><div><button data-a="repeat" data-e="${esc(e)}">Repeat</button> <button data-a="open" data-e="${esc(e)}">Edit</button></div></div>`).join('');
  if(P.templates)h+=P.tpl.map((t,i)=>`<div class="c r"><span>★ ${esc(t.ex)}</span><button data-a="use" data-i="${i}">Use</button></div>`).join('');
  if(P.badges)h+=`<div class="c">${[[1,'First workout'],[10,'10 days'],[50,'50 days'],[100,'100 days']].map(([k,t])=>(set.size>=k?'🏅 ':'🔒 ')+t).join('<br>')}</div>`;
@@ -127,7 +144,7 @@ function settings(){
  <h3>Extras</h3>${tog('rest','Rest timer')}${tog('badges','Badges')}${tog('notes','Notes & how it felt')}${tog('templates','Templates')}${tog('adv','Advanced lifting')}
  <button class="p" data-a="backup">Download my backup</button><button data-a="out">Log out</button>`}
 function render(){
- const v=tab=='home'?home():tab=='log'?logView():tab=='progress'?progress():tab=='set'?settings():'<h2>This month</h2><div id="f">Loading…</div>';
+ const v=tab=='home'?home():tab=='log'?logView():tab=='progress'?progress():tab=='set'?settings():tab=='plan'?planView():tab=='session'?sessionView():'<h2>This month</h2><div id="f">Loading…</div>';
  app.innerHTML=v+`<nav>${[['home','Home'],['progress','Progress'],['friends','Friends'],['set','Settings']].map(([t,n])=>`<button class="${tab==t?'on':''}" data-a="tab" data-t="${t}">${n}</button>`).join('')}</nav>`;
  if(tab=='friends')friends()}
 function setVal(k,v){
@@ -140,7 +157,17 @@ async function person(id){
  const h=ok(await sb.from('workouts').select('*').eq('user_id',id).order('day',{ascending:false}).range(0,29));
  if(tab!='friends')return;
  app.querySelector('#f').innerHTML=`<h3>${esc(p.name)}</h3><label class="c r">Let ${esc(p.name)} see my history<input type="checkbox" data-share="${id}" ${on?'checked':''}></label>`+(h.length?h.map(w=>`<div class="c">${w.day} · <b>${esc(w.data.ex)}</b><div class="m">${esc(desc(w.data))}</div></div>`).join(''):'<p class="m">Nothing to show. They have not shared with you, or have no workouts yet.</p>')}
+async function finish(d,day){
+ const s=d.session,data={...d};delete data.day;await add(data,day);
+ if(s){ok(await sb.rpc('mark_done',{session:s}));await loadPlans();tab='session';sid=s}else tab='home';
+ cur=null;render()}
 const act={
+ newplan(){plan={day:today(),title:'',items:[],invited:[]};tab='plan';render()},
+ dropex(b){plan.items.splice(b.dataset.i,1);render()},
+ async saveplan(){if(!plan.title.trim()||!plan.items.length||!plan.day)return say('Add a name, a date and an exercise');ok(await sb.from('sessions').insert({...plan,title:plan.title.trim()}));await loadPlans();tab='home';say('Plan saved ✓');render()},
+ async opensession(b){await loadPlans();sid=b.dataset.i;tab='session';render()},
+ async delplan(b){if(b.textContent!='Delete?'){b.textContent='Delete?';return}ok(await sb.from('sessions').delete().eq('id',sid));await loadPlans();tab='home';render()},
+ logitem(b){const s=S.find(x=>x.id==sid),x=s.items[b.dataset.i];start(x.type,x.ex);cur.session=s.id;cur.day=s.day;render()},
  async addfriend(b){ok(await sb.from('friendships').insert({a:me,b:b.dataset.i}));say('Request sent');await friends(val('q'))},
  async accept(b){ok(await sb.from('friendships').update({status:'accepted'}).eq('a',b.dataset.i).eq('b',me));await friends()},
  async unfriend(b){const o=b.dataset.i;ok(await sb.from('friendships').delete().or(`and(a.eq.${me},b.eq.${o}),and(a.eq.${o},b.eq.${me})`));ok(await sb.from('shares').delete().eq('owner',me).eq('viewer',o));await friends()},
@@ -149,11 +176,11 @@ const act={
  async login(){ok(await sb.auth.signInWithPassword({email:val('em'),password:val('pw')}))},
  async signup(){const d=ok(await sb.auth.signUp({email:val('em'),password:val('pw')}));if(!d.session)say('Email confirmation is still on. Ask the app owner.')},
  async join(){ok(await sb.rpc('join_group',{invite:val('code'),display_name:val('nm')}));await load()},
- tab(b){tab=b.dataset.t;cur=null;render()},back(){cur=null;render()},
+ async tab(b){tab=b.dataset.t;cur=null;if(tab=='home')await loadPlans();render()},back(){if(cur.session)tab='session';cur=null;render()},
  pick(b){start(b.dataset.t,b.dataset.e)},open(b){start(0,b.dataset.e)},use(b){const t=P.tpl[b.dataset.i];start(t.type,t.ex,t)},
- async repeat(b){const d={...last(b.dataset.e).data};delete d.note;delete d.feel;await add(d);render()},
- async again(){const d={...last(cur.ex).data};delete d.note;delete d.feel;await add(d);tab='home';cur=null;render()},
- async save(){await add(cur,val('day')||today());tab='home';cur=null;render()},
+ async repeat(b){const d={...last(b.dataset.e).data};delete d.note;delete d.feel;delete d.session;await add(d);render()},
+ async again(){const d={...last(cur.ex).data};delete d.note;delete d.feel;delete d.session;if(cur.session)d.session=cur.session;await finish(d,cur.day||today())},
+ async save(){await finish(cur,val('day')||today())},
  async custom(){const n=val('cn').trim(),t=val('ct');if(!n)return;P.custom.push({n,t});await savePrefs();start(t,n)},
  async tpl(){P.tpl=P.tpl.filter(t=>t.ex!=cur.ex).concat(cur);await savePrefs();say('Template saved')},
  step(b){const i=b.parentNode.querySelector('input'),k=b.dataset.k;setVal(k,Math.max(0,rnd(+i.value+ +b.dataset.s)));render()},
@@ -169,6 +196,8 @@ const act={
 app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;b.disabled=true;try{await act[b.dataset.a](b)}catch(x){say(x.message||'Something went wrong')}b.disabled=false});
 app.addEventListener('input',e=>{if(e.target.id=='q'){clearTimeout(window.qt);window.qt=setTimeout(()=>friends(e.target.value.trim()).then(()=>{const q=$('q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}),350)}});
 app.addEventListener('change',async e=>{const t=e.target,d=t.dataset,v=t.type=='checkbox'?t.checked:t.value;
+ if(d.plan){if(d.plan=='add'){if(v!==''){const[type,ex]=allEx()[v];if(!plan.items.some(x=>x.ex==ex))plan.items.push({type,ex});render()}}else plan[d.plan]=v;return}
+ if(d.invite){plan.invited=plan.invited.filter(x=>x!=d.invite);if(v)plan.invited.push(d.invite);return}
  if(d.share){try{ok(await(v?sb.from('shares').upsert({owner:me,viewer:d.share}):sb.from('shares').delete().eq('owner',me).eq('viewer',d.share)))}catch(x){t.checked=!v}return}
  if(d.k){setVal(d.k,v);if(d.k!='note')render();return}
  if(d.a=='chart'){pick=v;render();return}
