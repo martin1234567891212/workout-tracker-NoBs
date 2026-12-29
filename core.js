@@ -226,12 +226,12 @@ let recovering = false;
 async function enter() { // the first time this account opens on this phone
   let p;
   try {
-    p = okd(await sb.from('profiles').select('id,name').eq('id', me))[0];
+    p = okd(await inTime(sb.from('profiles').select('id,name').eq('id', me)))[0];
   } catch (e) { me = null; return welcome('login', plain(e)); }
   if (!p) {
     const j = store.get('join');
     if (!j?.code) return joinView('', j || {});
-    try { okd(await sb.rpc('join_group', { invite: j.code, display_name: j.name })); store.del('join'); p = okd(await sb.from('profiles').select('id,name').eq('id', me))[0]; }
+    try { okd(await inTime(sb.rpc('join_group', { invite: j.code, display_name: j.name }))); store.del('join'); p = okd(await inTime(sb.from('profiles').select('id,name').eq('id', me)))[0]; }
     catch (e) { store.del('join'); return joinView(plain(e), j); }
     if (!p) return joinView('That invite code didn’t work. Check it with whoever sent it.', j);
   }

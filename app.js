@@ -44,10 +44,10 @@ function render() {
   if (!db) return welcome();
   const html = (VIEWS[ui.v] || VIEWS.today)();
   $('view').innerHTML = (db.sample ? `<div class="sample"><span>Sample data, so you can look around</span><button data-a="${EMBED ? 'demo' : 'endDemo'}">${EMBED ? 'Start again' : 'Leave'}</button></div>` : '') + html;
-  dock(); if (ui.v === 'exercise') drawChart(); awake(); enter();
+  dock(); if (ui.v === 'exercise') drawChart(); awake(); fadeIn();
 }
 let shown = '';
-function enter() { // a short fade when you go somewhere new, never when the same screen just redraws
+function fadeIn() { // a short fade when you go somewhere new, never when the same screen just redraws
   const key = ui.v + '|' + (ui.arg ?? '') + '|' + (ui.v === 'progress' ? ui.seg : '');
   if (key === shown) return; const first = !shown, same = shown.startsWith(ui.v + '|' + (ui.arg ?? '') + '|'); shown = key;
   if (!first && !matchMedia('(prefers-reduced-motion: reduce)').matches) $('view').animate(same ? [{ opacity: .5 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 120, easing: 'ease-out' });
@@ -570,8 +570,10 @@ async function submitAuth(mode) {
   b.disabled = true; b.textContent = 'One moment';
   try {
     await loadSupa();
-    if (mode === 'login') { okd(await inTime(sb.auth.signInWithPassword({ email: keep.em, password: pw }))); }
-    if (mode === 'signup') { store.set('join', { name: keep.nmf, code: keep.code }); const d = okd(await inTime(sb.auth.signUp({ email: keep.em, password: pw }))); if (!d.session) return welcome('login', 'Almost there. Open the link we emailed you, then log in.', keep); }
+    if (mode === 'login') { const d = okd(await inTime(sb.auth.signInWithPassword({ email: keep.em, password: pw }))); await onAuth('SIGNED_IN', d.session); } // go on here, don't only wait for the library to say so
+    if (mode === 'signup') { store.set('join', { name: keep.nmf, code: keep.code }); let r = await inTime(sb.auth.signUp({ email: keep.em, password: pw }));
+      if (r.error && /already registered|already exists/i.test(r.error.message)) { const l = await inTime(sb.auth.signInWithPassword({ email: keep.em, password: pw })); if (!l.error) r = l; } // a half-finished sign-up: same password, so carry on
+      const d = okd(r); if (!d.session) return welcome('login', 'Almost there. Open the link we emailed you, then log in.', keep); await onAuth('SIGNED_IN', d.session); }
     if (mode === 'reset') { okd(await sb.auth.resetPasswordForEmail(keep.em, { redirectTo: location.href.split('#')[0] })); return welcome('login', 'If that email has an account, a reset link is on its way.', keep); }
     if (mode === 'join') { store.set('join', { name: keep.nmf, code: keep.code }); entering = enter().finally(() => entering = null); await entering; }
   } catch (e) { if (mode === 'join') joinView(plain(e), { name: keep.nmf, code: keep.code }); else welcome(mode, plain(e), keep); }
