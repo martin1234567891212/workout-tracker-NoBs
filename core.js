@@ -50,7 +50,7 @@ const readD = v => P().km ? v : v / MI;
 const fmt = n => n.toLocaleString('en-GB', { maximumFractionDigits: 2 });
 const showVol = kg => fmt(Math.round(P().kg ? kg : kg * LB)) + ' ' + wu();
 const timed = ex => / \(time\)$/.test(ex);
-const nm = ex => String(ex).replace(/ \(time\)$/, '');
+const nm = ex => { const n = String(ex).replace(/ \(time\)$/, ''); return (NB && EXN.get(n)) || n; };
 const pace = m => mmss(Math.round(m * 60));
 
 /* ---------- storage ---------- */

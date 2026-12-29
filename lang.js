@@ -5,6 +5,196 @@ const NB = LANG === 'nb', LOC = NB ? 'nb-NO' : 'en-GB';
 const NOUN = { day: ['dag', 'dager'], week: ['uke', 'uker'], set: ['sett', 'sett'], exercise: ['øvelse', 'øvelser'], line: ['linje', 'linjer'], 'logged exercise': ['logget øvelse', 'loggede øvelser'], interval: ['intervall', 'intervaller'] };
 function setLang(v) { try { localStorage.setItem('nobs-lang', v); } catch { } location.reload(); }
 
+// Exercise names. Saved data keeps the English name, so friends with different languages still match up.
+const EXN = new Map(`Bench press|Benkpress
+Incline bench press|Skrå benkpress
+Decline bench press|Benkpress med hodet ned
+Close-grip bench press|Smal benkpress
+Dumbbell bench press|Benkpress med manualer
+Incline dumbbell press|Skrå benkpress med manualer
+Dumbbell fly|Flyes med manualer
+Incline dumbbell fly|Skrå flyes med manualer
+Cable fly|Flyes i kabel
+Low-to-high cable fly|Flyes i kabel nedenfra og opp
+Chest press machine|Brystpresse (maskin)
+Incline chest press machine|Skrå brystpresse (maskin)
+Pec deck|Brystmaskin, armene samles
+Smith machine bench press|Benkpress i Smith-maskin
+Push-up|Armhevinger
+Incline push-up|Armhevinger med hendene høyt
+Decline push-up|Armhevinger med beina høyt
+Diamond push-up|Smale armhevinger
+Dip|Dips
+Deadlift|Markløft
+Barbell row|Roing med stang
+Pendlay row|Roing fra gulvet med stang
+Rack pull|Markløft fra stativ
+T-bar row|T-stang roing
+Yates row|Roing med stang, underhåndsgrep
+Dumbbell pullover|Pullover med manual
+Dumbbell row|Roing med manual
+Chest-supported dumbbell row|Roing med manualer, brystet mot benk
+Lat pulldown|Nedtrekk
+Close-grip lat pulldown|Smalt nedtrekk
+Straight-arm pulldown|Nedtrekk med strake armer
+Seated cable row|Sittende roing i kabel
+Single-arm cable row|Enarms roing i kabel
+Row machine|Romaskin for rygg
+High row machine|Høy roing (maskin)
+Assisted pull-up machine|Kroppsheving med hjelp (maskin)
+Back extension|Rygghev
+Pull-up|Kroppsheving
+Chin-up|Kroppsheving, hendene mot deg
+Inverted row|Liggende kroppsroing
+Barbell shrug|Skuldertrekk med stang
+Dumbbell shrug|Skuldertrekk med manualer
+Overhead press|Skulderpress over hodet
+Push press|Skulderpress med fraspark
+Upright row|Stående roing opp til haka
+Behind-the-neck press|Press bak nakken
+Seated dumbbell press|Sittende skulderpress med manualer
+Arnold press|Arnold-press
+Lateral raise|Sidehev
+Front raise|Fronthev
+Rear delt fly|Omvendte flyes
+Cable lateral raise|Sidehev i kabel
+Face pull|Trekk mot ansiktet
+Shoulder press machine|Skulderpresse (maskin)
+Lateral raise machine|Sidehev (maskin)
+Reverse pec deck|Omvendt brystmaskin, bakside skulder
+Smith machine shoulder press|Skulderpress i Smith-maskin
+Landmine press|Skråpress med stang i hjørnet
+Pike push-up|Armhevinger med rumpa i været
+Handstand push-up|Armhevinger i håndstående
+Handstand hold|Stå på hendene
+Biceps curl|Bicepscurl
+Barbell curl|Bicepscurl med stang
+EZ-bar curl|Bicepscurl med bøyd stang
+Hammer curl|Hammercurl
+Incline dumbbell curl|Bicepscurl på skrå benk
+Concentration curl|Sittende enarms bicepscurl
+Preacher curl|Bicepscurl på skråpute
+Preacher curl machine|Bicepscurl (maskin)
+Cable curl|Bicepscurl i kabel
+Rope hammer curl|Hammercurl med tau
+Triceps pushdown|Triceps nedpress
+Rope pushdown|Triceps nedpress med tau
+Overhead cable extension|Triceps over hodet i kabel
+Overhead dumbbell extension|Triceps over hodet med manual
+Skull crusher|Liggende tricepspress
+Triceps kickback|Triceps bakoverspark med manual
+Triceps extension machine|Tricepsmaskin
+Bench dip|Dips mot benk
+Wrist curl|Håndleddscurl
+Reverse curl|Bicepscurl med overhåndsgrep
+Reverse wrist curl|Omvendt håndleddscurl
+Squat|Knebøy
+Front squat|Frontbøy
+Box squat|Knebøy til kasse
+Goblet squat|Knebøy med vekt foran brystet
+Hack squat|Hack-knebøy (maskin)
+Smith machine squat|Knebøy i Smith-maskin
+Leg press|Beinpress
+Leg extension|Beinspark
+Bulgarian split squat|Utfall med bakre fot på benk
+Dumbbell lunge|Utfall med manualer
+Walking lunge|Gående utfall
+Reverse lunge|Utfall bakover
+Step-up|Steg opp på kasse
+Romanian deadlift|Rumensk markløft
+Dumbbell Romanian deadlift|Rumensk markløft med manualer
+Stiff-leg deadlift|Strak markløft
+Sumo deadlift|Sumomarkløft
+Trap bar deadlift|Markløft med sekskantstang
+Good morning|Foroverbøy med stang på ryggen
+Lying leg curl|Liggende lårcurl
+Seated leg curl|Sittende lårcurl
+Standing calf raise|Stående tåhev
+Seated calf raise|Sittende tåhev
+Leg press calf raise|Tåhev i beinpressen
+Hip adduction machine|Innside lår (maskin)
+Bodyweight squat|Knebøy uten vekt
+Lunge|Utfall
+Jump squat|Knebøy med hopp
+Pistol squat|Knebøy på ett bein
+Nordic curl|Nordisk hamstring
+Glute-ham raise|Hamstringhev
+Standing leg curl|Stående lårcurl
+Donkey calf raise|Tåhev foroverbøyd
+Calf raise|Tåhev
+Wall sit|90 grader mot veggen
+Hip thrust|Hofteløft med stang
+Smith machine hip thrust|Hofteløft i Smith-maskin
+Hip thrust machine|Hofteløft (maskin)
+Cable pull-through|Hoftestrekk i kabel
+Cable kickback|Bakoverspark i kabel
+Glute kickback machine|Bakoverspark (maskin)
+Hip abduction machine|Utside hofte (maskin)
+Kettlebell swing|Kettlebell-sving
+Glute bridge|Seteløft
+Single-leg glute bridge|Seteløft på ett bein
+Sit-up|Situps
+Crunch|Magekrøll
+Bicycle crunch|Sykkelcrunch
+Leg raise|Liggende beinhev
+Reverse crunch|Omvendt magekrøll
+Hanging leg raise|Hengende beinhev
+Hanging knee raise|Hengende knehev
+Russian twist|Sittende mageroterring
+Mountain climber|Fjellklatrer
+Dead bug|Død bille
+Bird dog|Motsatt arm og bein på alle fire
+Ab wheel rollout|Magehjul
+Plank|Planke
+Side plank|Sideplanke
+Hollow hold|Båtstilling på ryggen
+L-sit|L-sitt
+Cable crunch|Magekrøll i kabel
+Pallof press|Press mot vridning i kabel
+Woodchopper|Vedhogger
+Ab crunch machine|Magemaskin
+Power clean|Frivending
+Clean and jerk|Støt
+Snatch|Rykk
+Thruster|Knebøy med press
+Kettlebell clean and press|Kettlebell, løft og press
+Kettlebell snatch|Kettlebell-rykk
+Turkish get-up|Reise seg med vekt over hodet
+Farmer's carry|Bæregange med vekter
+Burpee|Burpees
+Jumping jack|Sprellemann
+Dead hang|Henge i stang
+Running|Løping
+Treadmill|Tredemølle
+Walking|Gåtur
+Incline walk|Gå i motbakke
+Hiking|Fjelltur
+Cycling|Sykling
+Exercise bike|Treningssykkel
+Rowing|Romaskin, kondisjon
+Ski machine|Skimaskin
+Cross trainer|Ellipsemaskin
+Swimming|Svømming
+Stair climber|Trappemaskin
+Skipping rope|Hoppetau
+Football|Fotball
+Yoga|Yoga
+Pilates|Pilates
+Spinning|Spinning
+HIIT class|Intervalltime
+Circuit training|Sirkeltrening
+Boxing|Boksing
+Martial arts|Kampsport
+Dance class|Dansetime
+Climbing|Klatring
+Basketball|Basketball
+Tennis|Tennis
+Padel|Padel
+Badminton|Badminton
+Rugby|Rugby
+Skiing|Ski
+Stretching|Tøying`.split('\n').map(l => l.split('|')));
+
 // one "English|Norsk" per line
 const WORDS = `Settings|Innstillinger
 Cancel|Avbryt
@@ -535,7 +725,28 @@ const DICT = new Map(WORDS.split('\n').map(l => l.split('|')));
 const ATTR = { Back: 'Tilbake' }; // as a button label it means "go back", not the muscle
 
 // sentences with something filled in; $1, $2 are translated again on the way
+for (const [en, no] of EXN) { DICT.set(en, no); DICT.set(en + ' (time)', no); }
+for (const l of `Full body A|Hele kroppen A
+Full body B|Hele kroppen B
+Upper body|Overkropp
+Lower body|Underkropp
+Push|Press
+Pull|Trekk
+Legs|Bein
+Dumbbells A|Manualer A
+Dumbbells B|Manualer B
+Home A|Hjemme A
+Home B|Hjemme B
+Laid legs 1|Laid bein 1
+Laid push 1|Laid press 1
+Laid pull 1|Laid trekk 1
+Laid legs 2|Laid bein 2
+Laid push 2|Laid press 2
+Laid pull 2|Laid trekk 2
+Arnold chest, back, legs|Arnold bryst, rygg, bein
+Arnold shoulders, arms|Arnold skuldre, armer`.split('\n')) { const [en, no] = l.split('|'); if (!DICT.has(en)) DICT.set(en, no); }
 const RULES = [
+  [/^(.+?) (\d+x\d+.*)$/, '$1 $2'],
   [/^(.+) \(rest (\d+) to (\d+) s\)$/, '$1 (pause $2 til $3 s)'], [/^(.+) \(rest (\d+) s\)$/, '$1 (pause $2 s)'], [/^(Minutes|Distance|Rest), interval (\d+)$/, '$1, intervall $2'],
   [/^Search (\d+) exercises$/, 'Søk i $1 øvelser'], [/^(.+) over time, best (.+)$/, '$1 over tid, beste $2'], [/^did (.+)$/, 'gjorde $1'], [/^Set (\d+)$/, 'Sett $1'],
   [/^Interval (\d+)$/, 'Intervall $1'], [/^Remove interval (\d+)$/, 'Fjern intervall $1'], [/^fastest pace per (.+)$/, 'raskeste tempo per $1'], [/^Set (\d+) done$/, 'Sett $1 ferdig'], [/^(\d+) lines? not used$/, '$1 linjer ikke brukt'],

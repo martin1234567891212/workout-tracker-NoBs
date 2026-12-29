@@ -323,8 +323,8 @@ const exSub = x => esc(x.muscle) + (['cardio', 'class'].includes(x.equip) ? '' :
 function pickList() {
   const q = ui.q.trim().toLowerCase(), ws = q.split(/[\s-]+/).filter(Boolean), used = Object.entries(idx().ex).sort((a, b) => b[1].length - a[1].length).slice(0, 6).map(a => info(a[0])).filter(Boolean);
   for (const b of $('exch').children) { b.classList.toggle('on', b.dataset.m === ui.mus); b.setAttribute('aria-pressed', b.dataset.m === ui.mus); }
-  const L = allEx().filter(x => (!ui.mus || (ui.mus === 'mine' ? x.mine : x.muscle === ui.mus)) && ws.every(w => (x.n + ' ' + x.muscle + ' ' + x.equip).toLowerCase().includes(w)));
-  if (q) L.sort((a, b) => b.n.toLowerCase().startsWith(q) - a.n.toLowerCase().startsWith(q));
+  const L = allEx().filter(x => (!ui.mus || (ui.mus === 'mine' ? x.mine : x.muscle === ui.mus)) && ws.every(w => (x.n + ' ' + nm(x.n) + ' ' + x.muscle + ' ' + T(x.muscle) + ' ' + x.equip + ' ' + T(x.equip)).toLowerCase().includes(w)));
+  if (q) L.sort((a, b) => nm(b.n).toLowerCase().startsWith(q) - nm(a.n).toLowerCase().startsWith(q));
   const pick = x => `<button class="grow" data-a="pickEx" data-e="${esc(x.n)}"><span><span class="b">${esc(nm(x.n))}</span><br><span class="sm mut">${exSub(x)}</span></span></button>`;
   const row = x => x.mine ? `<div>${pick(x)}<button class="btn line s" data-a="delEx" data-from="list" data-e="${esc(x.n)}" aria-label="Delete ${esc(nm(x.n))}">Delete</button></div>` : pick(x), top = !q && !ui.mus ? used : [];
   $('exl').innerHTML = `<button class="btn full" style="margin-top:12px" data-a="newEx">${q && !L.length ? `Add “${esc(ui.q.trim())}”` : 'Add my own exercise'}</button>` + (top.length ? `<h3 style="margin:16px 0 8px">You do these most</h3><div class="list">${top.map(row).join('')}</div>` : '<div style="height:12px"></div>')
@@ -584,7 +584,11 @@ const act = {
   ivAdd(b) { // the first press keeps what's already typed as interval 1; after that each press repeats the one above
     const s = it(b).sets[0], l = s.iv?.at(-1); if (s.iv?.length >= 40) return toast('40 intervals is the limit.');
     if (!s.iv) s.iv = s.min != null || s.dist != null ? [{ min: s.min, dist: s.dist }, {}] : [{}];
-    else { const p = s.iv.at(-2), step = p && l.rest > p.rest ? l.rest - p.rest : 0; s.iv.push({ ...l, ...(step && { rest: l.rest + step }) }); } // a rising rest keeps rising
+    else { // the new one carries on the latest change, up or down: 60, 90 gives 120, and 100, 80 gives 60
+      const p = s.iv.at(-2), next = { ...l };
+      for (const k of ['min', 'dist', 'rest']) if (p?.[k] != null && l[k] != null) { const v = l[k] + (l[k] - p[k]); if (v > 0) next[k] = Math.round(v * 100) / 100; }
+      s.iv.push(next);
+    }
     s.done = false; s.pr = ''; save(); render(); },
   ivRm(b) { const s = it(b).sets[0]; s.iv.splice(+b.dataset.n, 1); if (!s.iv.length) { delete s.iv; delete s.min; delete s.dist; } s.done = false; s.pr = ''; save(); render(); },
   addSet(b) { const x = it(b), l = x.sets.at(-1); if (x.sets.length >= 50) return toast('50 sets is the limit.'); x.sets.push({ done: false, ...(l && !l.done && !l.warm && l.w != null && { w: l.w }) }); save(); render(); },
@@ -807,7 +811,7 @@ let IMP = null;
 const impKey = s => String(s).toLowerCase().replace(/ \(time\)$/, '').replace(/\bdb\b/g, 'dumbbell').replace(/\bbb\b/g, 'barbell').replace(/\bohp\b/g, 'overhead press').replace(/\brdl\b/g, 'romanian deadlift')
   .replace(/flyes|flies/g, 'fly').replace(/[^a-z0-9æøå]+/g, ' ').trim().split(' ').map(w => /^(biceps|triceps|abs)$/.test(w) || /ss$/.test(w) ? w : w.replace(/s$/, '')).join('');
 function impFind(n) {
-  const all = allEx(), k = impKey(n), hit = q => all.find(x => impKey(x.n) === q);
+  const all = allEx(), k = impKey(n), hit = q => all.find(x => impKey(x.n) === q || impKey(nm(x.n)) === q);
   return hit(k) || (k.startsWith('barbell') ? hit(k.slice(7)) : undefined);
 }
 function impParse(text) {
