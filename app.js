@@ -738,7 +738,7 @@ document.addEventListener('change', async e => {
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.matches('.set input')) return; e.preventDefault(); const r = e.target.closest('.set'), L = [...r.querySelectorAll('input')], n = L[L.indexOf(e.target) + 1]; if (n) n.focus(); else r.querySelector('.tick').click(); });
 let swipe = null, swiped = 0, sliding = false;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const slide = (el, frames, ms, easing = 'cubic-bezier(.22,1,.36,1)') => el && !calm() ? el.animate(frames, { duration: ms, easing, fill: 'backwards' }).finished.catch(() => { }) : Promise.resolve();
+const slide = (el, frames, ms, easing = 'cubic-bezier(.22,1,.36,1)') => el && !calm() ? Promise.race([el.animate(frames, { duration: ms, easing, fill: 'backwards' }).finished.catch(() => { }), new Promise(ok => setTimeout(ok, ms + 100))]) : Promise.resolve();
 const bars = () => [...document.querySelectorAll('#dock .rest, #dock .mini')];
 async function slideAway() {
   if (sliding || ui.tucked) return; sliding = true;
