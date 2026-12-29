@@ -10,7 +10,7 @@ const SUPA_KEY = 'sb_publishable_UNY-9orFv5r4EQ5GVPzrjw_-LAjTioh'; // publishabl
 const SUPA_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
 const EMBED = document.documentElement.hasAttribute('data-demo'); // preview copy: sample data, no accounts
 const KEY = 'nobs2:';
-const MAX = { kg: 1000, reps: 1000, secs: 86400, km: 500, min: 1440 };
+const MAX = { kg: 2000, reps: 1000, secs: 86400, km: 500, min: 1440 };
 const DEF = {
   goal: 3, days: {}, sched: {}, time: '18:00', kg: true, km: true, custom: [], tpl: [], routines: null,
   restSec: 90, autoRest: true, sound: true, vibrate: true, awake: true, theme: 'dark', barKg: 20, barLb: 45

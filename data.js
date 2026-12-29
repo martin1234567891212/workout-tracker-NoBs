@@ -27,6 +27,8 @@ Barbell row|barbell
 Pendlay row|barbell
 Rack pull|barbell
 T-bar row|barbell
+Yates row|barbell
+Dumbbell pullover|dumbbell
 Dumbbell row|dumbbell
 Chest-supported dumbbell row|dumbbell
 Lat pulldown|cable
@@ -46,6 +48,7 @@ Dumbbell shrug|dumbbell`,
   Shoulders: `Overhead press|barbell
 Push press|barbell
 Upright row|barbell
+Behind-the-neck press|barbell
 Seated dumbbell press|dumbbell
 Arnold press|dumbbell
 Lateral raise|dumbbell
@@ -80,7 +83,8 @@ Triceps kickback|dumbbell
 Triceps extension machine|machine
 Bench dip|bodyweight
 Wrist curl|dumbbell
-Reverse curl|barbell`,
+Reverse curl|barbell
+Reverse wrist curl|dumbbell`,
   Legs: `Squat|barbell
 Front squat|barbell
 Box squat|barbell
@@ -111,6 +115,9 @@ Lunge|bodyweight
 Jump squat|bodyweight
 Pistol squat|bodyweight
 Nordic curl|bodyweight
+Glute-ham raise|bodyweight
+Standing leg curl|machine
+Donkey calf raise|machine
 Calf raise|bodyweight
 Wall sit (time)|bodyweight`,
   Glutes: `Hip thrust|barbell
@@ -127,6 +134,7 @@ Single-leg glute bridge|bodyweight`,
 Crunch|bodyweight
 Bicycle crunch|bodyweight
 Leg raise|bodyweight
+Reverse crunch|bodyweight
 Hanging leg raise|bodyweight
 Hanging knee raise|bodyweight
 Russian twist|bodyweight
@@ -210,5 +218,15 @@ const PROGRAMMES = [
     ['Dumbbells B', [['Dumbbell Romanian deadlift', 3, 10], ['Seated dumbbell press', 3, 10], ['Bulgarian split squat', 3, 8], ['Chest-supported dumbbell row', 3, 10], ['Overhead dumbbell extension', 3, 12]]] ] },
   { id: 'home', name: 'No equipment', days: 3, level: 'At home', blurb: 'Your bodyweight and a bit of floor.', plan: [1, 3, 5], cycle: [0, 1, 0], routines: [
     ['Home A', [['Push-up', 3, 10], ['Bodyweight squat', 3, 20], ['Glute bridge', 3, 15], ['Plank (time)', 3, 40]]],
-    ['Home B', [['Lunge', 3, 12], ['Incline push-up', 3, 12], ['Mountain climber', 3, 30], ['Side plank (time)', 3, 30]]] ] }
+    ['Home B', [['Lunge', 3, 12], ['Incline push-up', 3, 12], ['Mountain climber', 3, 30], ['Side plank (time)', 3, 30]]] ] },
+  { id: 'laid', name: 'David Laid push, pull, legs', days: 6, level: 'Advanced', blurb: 'Six days. Heavy and lighter weeks in one.', note: 'Based on the split Gymshark has published for him (page dated 2026). It is not a confirmed 2016 routine. His version starts the “1” days and “2” days with a very heavy set of the main lift; leave that out until your form is solid.', plan: [1, 2, 3, 4, 5, 6], cycle: [0, 1, 2, 3, 4, 5], routines: [
+    ['Laid legs 1', [['Squat', 4, 12], ['Romanian deadlift', 3, 10], ['Walking lunge', 3, 10], ['Glute-ham raise', 3, 10]]],
+    ['Laid push 1', [['Bench press', 4, 4], ['Push press', 3, 4], ['Dip', 3, 10], ['Dumbbell fly', 3, 10], ['Lateral raise', 3, 10], ['Skull crusher', 3, 10], ['Overhead dumbbell extension', 3, 10]]],
+    ['Laid pull 1', [['Deadlift', 4, 6], ['Stiff-leg deadlift', 3, 10], ['Pull-up', 3, 8], ['Yates row', 3, 10], ['Barbell shrug', 3, 10], ['Barbell curl', 3, 10], ['Hammer curl', 3, 10]]],
+    ['Laid legs 2', [['Squat', 4, 8], ['Romanian deadlift', 3, 10], ['Walking lunge', 3, 10], ['Glute-ham raise', 3, 10]]],
+    ['Laid push 2', [['Overhead press', 4, 12], ['Incline bench press', 3, 12], ['Lateral raise', 3, 10], ['Dip', 3, 10], ['Overhead dumbbell extension', 3, 10], ['Skull crusher', 3, 10]]],
+    ['Laid pull 2', [['Deadlift', 4, 2], ['Stiff-leg deadlift', 3, 10], ['Pull-up', 3, 8], ['Yates row', 3, 10], ['Barbell shrug', 3, 10], ['Barbell curl', 3, 10], ['Hammer curl', 3, 10]]] ] },
+  { id: 'arnold', name: 'Arnold six-day split', days: 6, level: 'Very advanced', blurb: 'Chest, back and legs, then shoulders and arms, three times a week.', note: 'Based on the routine in his book The New Encyclopedia of Modern Bodybuilding (1998 edition), as summarised by BarBend. It is not tied to one competition year. This is a huge amount of work: start with fewer sets.', plan: [1, 2, 3, 4, 5, 6], cycle: [0, 1, 0, 1, 0, 1], routines: [
+    ['Arnold chest, back, legs', [['Bench press', 4, 10], ['Incline bench press', 4, 10], ['Dumbbell fly', 3, 10], ['Dip', 3, 15], ['Dumbbell pullover', 3, 15], ['Chin-up', 4, 10], ['T-bar row', 4, 15], ['Barbell row', 4, 10], ['Squat', 5, 10], ['Front squat', 4, 10], ['Hack squat', 3, 10], ['Lying leg curl', 4, 20], ['Standing leg curl', 4, 10], ['Stiff-leg deadlift', 3, 10], ['Donkey calf raise', 4, 10], ['Standing calf raise', 4, 15], ['Crunch', 3, 25]]],
+    ['Arnold shoulders, arms', [['Behind-the-neck press', 5, 15], ['Lateral raise', 4, 8], ['Rear delt fly', 4, 8], ['Dumbbell shrug', 3, 10], ['Barbell curl', 5, 15], ['Incline dumbbell curl', 4, 8], ['Concentration curl', 3, 8], ['Skull crusher', 4, 15], ['Triceps pushdown', 3, 8], ['Overhead dumbbell extension', 3, 10], ['Wrist curl', 4, 10], ['Reverse wrist curl', 3, 10], ['Seated calf raise', 4, 10], ['Reverse crunch', 4, 25]]] ] }
 ];

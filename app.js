@@ -316,7 +316,7 @@ const onDays = id => Object.entries(P().sched).filter(([, v]) => v === id).map((
 VIEWS.routines = () => {
   const L = routines();
   return `<div class="top"><h1>Routines</h1>${gear}</div>${L.length ? `<div class="pad"><div class="list">${L.map(r => { const on = onDays(r.id).map(d => DOW[d].slice(0, 3)).join(', '); return `<div><button class="grow" data-a="editR" data-i="${esc(r.id)}"><span class="b">${esc(r.name)}</span><br><span class="sm mut">${on || 'Not scheduled'}. ${r.items.slice(0, 3).map(x => esc(nm(x.ex))).join(', ')}${r.items.length > 3 ? ` and ${r.items.length - 3} more` : ''}</span></button><button class="btn go s" data-a="startR" data-i="${esc(r.id)}">Start</button></div>`; }).join('')}</div></div>` : '<p class="pad mut">A routine is a list of exercises you repeat. Make your own, or start from a programme below.</p>'}
-  <section><button class="btn full" data-a="newR">Make a routine</button></section>
+  <section><div class="stack"><button class="btn full" data-a="newR">Make a routine</button><button class="btn full" data-a="impOpen">Import a plan (PDF or text)</button></div></section>
   <section><h2>Programmes</h2><div class="list">${PROGRAMMES.map(p => `<button data-a="prog" data-i="${p.id}"><span class="grow"><span class="b">${p.name}</span><br><span class="sm mut">${p.level}, ${p.days} days a week</span></span>${chev}</button>`).join('')}</div></section>`;
 };
 VIEWS.routine = () => {
@@ -630,7 +630,7 @@ const act = {
   },
   leaveR() { const f = () => { R = null; go('routines'); }; if (dirtyR()) return confirmSheet('Leave without saving?', 'Your changes to this routine will be lost.', 'Leave', f, 'Keep editing'); f(); },
   dupR() { openR({ id: uid(), name: (R.name + ' copy').slice(0, 40), items: R.items }, true); }, delR() { const id = R.id; confirmSheet('Delete this routine?', 'Workouts you’ve logged with it stay in your history.', 'Delete routine', () => { R = null; setSched({ ...P().sched }, routines().filter(x => x.id !== id)); go('routines'); }); },
-  prog(b) { const p = PROGRAMMES.find(x => x.id === b.dataset.i); sheet(`<div class="in"><h2>${p.name}</h2><p>${p.blurb}</p>${p.routines.map(([n, L]) => `<div><h3>${n}</h3><p class="mut">${L.map(([e, s, r]) => `${nm(e)} ${s} × ${r}${timed(e) ? ' s' : ''}`).join(', ')}</p></div>`).join('')}<p class="note">Goes on ${p.plan.map(d => DOW[d]).join(', ').replace(/, (\w+)$/, ' and $1')}. You can change the days.${Object.keys(P().sched).length ? ' It replaces your current weekly schedule, but keeps your routines.' : ''}</p><button class="btn go full" data-a="addProg" data-i="${p.id}">Use this programme</button><button class="btn full" data-a="close">Cancel</button></div>`); },
+  prog(b) { const p = PROGRAMMES.find(x => x.id === b.dataset.i); sheet(`<div class="in"><h2>${p.name}</h2><p>${p.blurb}</p>${p.note ? `<p class="note">${p.note}</p>` : ''}${p.routines.map(([n, L]) => `<div><h3>${n}</h3><p class="mut">${L.map(([e, s, r]) => `${nm(e)} ${s} × ${r}${timed(e) ? ' s' : ''}`).join(', ')}</p></div>`).join('')}<p class="note">Goes on ${p.plan.map(d => DOW[d]).join(', ').replace(/, (\w+)$/, ' and $1')}. You can change the days.${Object.keys(P().sched).length ? ' It replaces your current weekly schedule, but keeps your routines.' : ''}</p><button class="btn go full" data-a="addProg" data-i="${p.id}">Use this programme</button><button class="btn full" data-a="close">Cancel</button></div>`); },
   addProg(b) { addProg(PROGRAMMES.find(p => p.id === b.dataset.i)); closeSheet(); render(); scrollTo(0, 0); toast('Programme added'); },
   // friends
   async reloadF() { if (!me) await connect(); await loadFriends(); render(); }, board(b) { ui.board = +b.dataset.i; render(); }, person: b => person(b.dataset.i),
@@ -742,6 +742,90 @@ document.addEventListener('visibilitychange', () => {
   if (ui.day !== today()) { ui.day = today(); if (ui.v === 'today' && !$('sheet').open) render(); }
 });
 addEventListener('storage', e => { if (db && e.key === KEY + 'db:' + db.uid && e.newValue && document.visibilityState === 'hidden') { db = JSON.parse(e.newValue); cache = null; render(); } });
+
+/* ---------- import a plan from pasted text or a PDF: read, show, let the person fix, then save ---------- */
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+let IMP = null;
+const impKey = s => String(s).toLowerCase().replace(/ \(time\)$/, '').replace(/\bdb\b/g, 'dumbbell').replace(/\bbb\b/g, 'barbell').replace(/\bohp\b/g, 'overhead press').replace(/\brdl\b/g, 'romanian deadlift')
+  .replace(/flyes|flies/g, 'fly').replace(/[^a-z0-9æøå]+/g, ' ').trim().split(' ').map(w => /^(biceps|triceps|abs)$/.test(w) || /ss$/.test(w) ? w : w.replace(/s$/, '')).join('');
+function impFind(n) {
+  const all = allEx(), k = impKey(n), hit = q => all.find(x => impKey(x.n) === q);
+  return hit(k) || (k.startsWith('barbell') ? hit(k.slice(7)) : undefined);
+}
+function impParse(text) {
+  const out = [], skipped = []; let cur = null;
+  const open = name => { cur = { name: name.slice(0, 40), items: [] }; out.push(cur); };
+  for (const raw of String(text).split(/\r?\n/)) {
+    const line = raw.replace(/\s+/g, ' ').replace(/^\s*(?:[-•*▪·]|\d{1,2}[.)](?=\s)|[A-H]\d[.):]?(?=\s))\s*/, '').trim(); if (!line) continue;
+    const m = line.match(/(\d{1,2})\s*(?:sets?\s*(?:of|x|×)?|x|×|\*)\s*(\d{1,4})(?:\s*(?:-|–|to)\s*\d{1,4})?\s*(sec(?:onds?|s)?\b|s\b)?(?:\s*reps?\b)?/i)
+      || line.match(/(?<=\s)(\d{1,2})\s+(\d{1,3})(?:\s*[-–]\s*\d{1,3})?()$/);
+    if (m) {
+      const clean = s => s.replace(/^[\s:,;|()\-–]+|[\s:,;|(\-–@]+$/g, ''), name = clean(line.slice(0, m.index)) || clean(line.slice(m.index + m[0].length));
+      if (!/[a-zæøå]{2}/i.test(name)) { skipped.push(line); continue; }
+      if (!cur) open('Imported plan');
+      cur.items.push({ name: name.slice(0, 40), sets: Math.min(20, Math.max(1, +m[1])), reps: Math.min(3600, +m[2]), secs: !!m[3] });
+    } else if (line.length <= 40 && (/:$/.test(line) || /^(day|dag|week|uke|workout|push|pull|legs?|upper|lower|full ?body|chest|back|shoulders?|arms|mon|tue|wed|thu|fri|sat|sun|mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag)/i.test(line))) open(line.replace(/:$/, ''));
+    else skipped.push(line);
+  }
+  return { list: out.filter(r => r.items.length).slice(0, 14), skipped };
+}
+async function impPdf(file) {
+  const lib = await import(PDFJS + 'pdf.min.mjs'); lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
+  const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise, lines = [];
+  for (let i = 1; i <= Math.min(doc.numPages, 20); i++) {
+    const rows = [];
+    for (const t of (await (await doc.getPage(i)).getTextContent()).items) {
+      if (!t.str?.trim()) continue; const x = t.transform[4], y = t.transform[5];
+      let row = rows.find(r => Math.abs(r.y - y) < 3); if (!row) rows.push(row = { y, parts: [] }); row.parts.push({ x, s: t.str });
+    }
+    rows.sort((a, b) => b.y - a.y).forEach(r => lines.push(r.parts.sort((a, b) => a.x - b.x).map(p => p.s).join(' ')));
+  }
+  return lines.join('\n');
+}
+function impStart() {
+  sheet(`<div class="in"><h2>Import a plan</h2><p>Choose a PDF or text file, or paste the plan below. You check it before anything is saved.</p><label class="f">File<input type="file" id="impfile" accept=".pdf,.txt,application/pdf,text/plain"></label><label class="f">Plan<textarea id="imptext" rows="9" placeholder="Push day&#10;Bench press 4x6&#10;Lateral raise 3x15"></textarea></label><button class="btn go full" data-a="impRead">Read the plan</button><button class="btn full" data-a="close">Cancel</button></div>`, true);
+}
+function impShow() {
+  const field = (i, j, k, label, v, extra = '') => `<label class="f">${label}<input id="imp${i}-${j}${k}" data-imp="${k}" data-i="${i}" data-j="${j}" value="${esc(v)}" ${extra}></label>`;
+  sheet(`<div class="in"><h2>Check the plan</h2><p class="mut">Fix anything that was read wrong.</p><datalist id="implist">${allEx().map(x => `<option value="${esc(nm(x.n))}">`).join('')}</datalist>${IMP.list.map((r, i) => `<div class="stack"><label class="f">Routine name<input data-imp="routine" data-i="${i}" maxlength="40" value="${esc(r.name)}"></label>${r.items.map((x, j) => `<div class="ritem">${field(i, j, 'name', 'Exercise', x.name, 'list="implist" maxlength="40"')}${impFind(x.name) ? '' : '<p class="sm mut">Not on the list. It will be added to your exercises.</p>'}<div class="fig">${field(i, j, 'sets', 'Sets', x.sets, 'inputmode="numeric"')}${field(i, j, 'reps', x.secs ? 'Seconds' : 'Reps', x.reps, 'inputmode="numeric"')}</div><button class="btn s" data-a="impRm" data-i="${i}" data-j="${j}">Remove</button></div>`).join('')}</div>`).join('')}${IMP.skipped.length ? `<details><summary>${plural(IMP.skipped.length, 'line')} not used</summary><p class="sm mut">${IMP.skipped.slice(0, 40).map(esc).join('<br>')}</p></details>` : ''}<button class="btn go full" data-a="impSave">Save as routines</button><button class="btn full" data-a="close">Cancel</button></div>`, true);
+}
+function impSave() {
+  const custom = [...P().custom], made = [];
+  for (const r of IMP.list) {
+    const items = [];
+    for (const x of r.items) {
+      let n = x.name.trim().replace(/ ?\(time\)$/i, ''); if (!n) continue;
+      let found = impFind(n) || custom.find(c => impKey(c.n) === impKey(n));
+      if (!found) { found = { n: x.secs ? n + ' (time)' : n, t: 'lift' }; if (x.secs) found.t = 'body'; custom.push({ n: found.n, t: found.t, m: 'My exercises' }); }
+      const flat = found.t === 'cardio' || found.t === 'class';
+      if (!items.some(q => q.ex === found.n)) items.push({ ex: found.n, t: found.t, sets: flat ? 1 : Math.min(20, Math.max(1, Math.round(+x.sets) || 1)), reps: flat ? 0 : Math.min(3600, Math.max(0, Math.round(+x.reps) || 0)) });
+    }
+    if (items.length) made.push({ id: uid(), name: r.name.trim().slice(0, 40) || 'Imported plan', items });
+  }
+  if (!made.length) return toast('There’s nothing to save.');
+  if (custom.length > P().custom.length) setPref({ custom });
+  setSched({ ...P().sched }, [...routines(), ...made]); IMP = null; closeSheet(); go('routines'); toast(made.length === 1 ? 'Routine saved' : `${made.length} routines saved`);
+}
+Object.assign(act, {
+  impOpen() { impStart(); },
+  impRead() { const p = impParse($('imptext').value); if (!p.list.length) return toast('I couldn’t find any lines like “Bench press 3x8”.'); IMP = p; impShow(); },
+  impRm(b) { const r = IMP.list[b.dataset.i]; r.items.splice(b.dataset.j, 1); if (!r.items.length) IMP.list.splice(b.dataset.i, 1); if (IMP.list.length) impShow(); else impStart(); },
+  impSave() { impSave(); }
+});
+document.addEventListener('input', e => {
+  const d = e.target.dataset; if (!d.imp || !IMP) return;
+  if (d.imp === 'routine') IMP.list[d.i].name = e.target.value; else IMP.list[d.i].items[d.j][d.imp] = e.target.value;
+});
+document.addEventListener('change', async e => {
+  const t = e.target; if (t.id !== 'impfile' || !t.files[0]) return; const f = t.files[0], box = $('imptext');
+  try {
+    if (f.size > 8e6) return toast('That file is too big.');
+    toast('Reading the file…');
+    const text = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) ? await impPdf(f) : await f.text();
+    if (!text.trim()) return toast('No text found. A scanned or photographed PDF can’t be read.');
+    box.value = text.slice(0, 20000); toast('File read. Tap “Read the plan”.');
+  } catch { toast('Couldn’t read that file. Check your connection, or paste the text instead.'); }
+});
 
 /* ---------- start ---------- */
 async function connect() {

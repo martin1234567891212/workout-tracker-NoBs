@@ -57,7 +57,7 @@ create or replace function public.workout_ok(d jsonb) returns boolean language s
   select case
     when d->>'type' in ('lift','body') then jsonb_typeof(d->'sets') = 'array' and jsonb_array_length(d->'sets') between 1 and 50 and not exists (
       select 1 from jsonb_array_elements(d->'sets') s where jsonb_typeof(s->'r') is distinct from 'number' or (s->>'r')::numeric not between 0 and 86400
-        or (s ? 'w' and (jsonb_typeof(s->'w') <> 'number' or (s->>'w')::numeric not between 0 and 1001)))
+        or (s ? 'w' and (jsonb_typeof(s->'w') <> 'number' or (s->>'w')::numeric not between 0 and 2000)))
     else d->>'type' in ('cardio','class') end and char_length(coalesce(d->>'ex','')) between 1 and 60 and pg_column_size(d) < 20000 $$;
 alter table public.workouts drop constraint if exists workout_ok;
 alter table public.workouts add constraint workout_ok check (public.workout_ok(data::jsonb) is true) not valid;
