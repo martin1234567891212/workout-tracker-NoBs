@@ -133,15 +133,18 @@ function desc(d) {
   if (d.type === 'class') return `${rnd(+d.min || 0)} min, effort ${+d.effort || 0}/10`;
   return (Array.isArray(d.sets) ? d.sets : []).map(x => (x.warm ? 'warm-up ' : '') + setText(d, x)).join(', ') + (d.type === 'lift' ? ' ' + wu() : '');
 }
+// With days on the plan, that is the weekly goal. Without a plan, the number picked in Settings.
+const plannedDays = () => Object.values(P().sched).filter(id => (P().routines || []).some(r => r.id === id)).length;
+const goalN = () => plannedDays() || P().goal;
 function streak() {
-  const n = {}, g = P().goal;
+  const n = {}, g = goalN();
   idx().days.forEach(d => n[weekOf(d)] = (n[weekOf(d)] || 0) + 1);
   let w = weekOf(today()), s = n[w] >= g ? 1 : 0;
   for (; ;) { w = addDays(w, -7); if (!(n[w] >= g)) return s; s++; }
 }
 const score = d => d.type === 'cardio' ? +d.dist || 0 : d.type === 'class' ? 0 : Math.max(0, ...work(d).map(s => d.type === 'lift' ? e1rm(s) || +s.w : s.w ? 1e5 + s.w : +s.r));
 function monthStats() { // shared with friends on the leaderboards
-  const t = today(), m = t.slice(0, 7), g = P().goal, all = [...idx().days].filter(d => d <= t).sort(), ds = all.filter(d => d.startsWith(m)), wk = {};
+  const t = today(), m = t.slice(0, 7), g = goalN(), all = [...idx().days].filter(d => d <= t).sort(), ds = all.filter(d => d.startsWith(m)), wk = {};
   ds.forEach(d => wk[weekOf(d)] = (wk[weekOf(d)] || 0) + 1);
   const from = all[0] > m + '-01' ? all[0] : m + '-01', elapsed = Math.round((dt(t) - dt(from)) / 864e5) + 1; // new members count from their first workout
   const met = Object.values(wk).reduce((a, n) => a + Math.min(n, g), 0), due = Math.max(1, Math.round(g * elapsed / 7));
