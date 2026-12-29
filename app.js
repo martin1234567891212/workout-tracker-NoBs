@@ -63,7 +63,7 @@ function dock() {
 
 /* ---------- the barbell: real plate colours, loaded to the real weight ---------- */
 const PLATES = { // weight, colour, drawn height
-  kg: [[25, '--p25', 92], [20, '--p20', 92], [15, '--p15', 80], [10, '--p10', 66], [5, '--p5', 50], [2.5, '--p25', 40], [1.25, '--steel', 32]],
+  kg: [[20, '--p20', 92], [15, '--p15', 80], [10, '--p10', 66], [5, '--p5', 50], [2.5, '--p25', 40], [1.25, '--steel', 32]], // 20 is the biggest plate in most gyms
   lb: [[45, '--p20', 92], [35, '--p15', 82], [25, '--p10', 70], [10, '--p5', 54], [5, '--p20', 42], [2.5, '--p25', 34]]
 };
 const barW = () => P().kg ? P().barKg : P().barLb; // in the person's own unit
