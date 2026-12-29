@@ -3,6 +3,11 @@ let LANG = null;
 try { LANG = localStorage.getItem('nobs-lang'); } catch { }
 const NB = LANG === 'nb', LOC = NB ? 'nb-NO' : 'en-GB';
 const NOUN = { day: ['dag', 'dager'], week: ['uke', 'uker'], set: ['sett', 'sett'], exercise: ['øvelse', 'øvelser'], line: ['linje', 'linjer'], 'logged exercise': ['logget øvelse', 'loggede øvelser'], interval: ['intervall', 'intervaller'] };
+const flag = (box, body) => `<svg class="flag" viewBox="${box}" aria-hidden="true">${body}</svg>`;
+const FLAGS = [ // drawn, because Windows has no flag emoji
+  ['nb', 'Norsk', flag('0 0 22 16', '<path fill="#ba0c2f" d="M0 0h22v16H0z"/><path stroke="#fff" stroke-width="4" d="M8 0v16M0 8h22"/><path stroke="#00205b" stroke-width="2" d="M8 0v16M0 8h22"/>')],
+  ['en', 'English', flag('0 0 60 40', '<path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#c8102e" stroke-width="3" d="M0 0l60 40M60 0L0 40"/><path stroke="#fff" stroke-width="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" stroke-width="8" d="M30 0v40M0 20h60"/>')]
+];
 function setLang(v) { try { localStorage.setItem('nobs-lang', v); } catch { } location.reload(); }
 
 // Exercise names. Saved data keeps the English name, so friends with different languages still match up.

@@ -202,6 +202,9 @@ async function onAuth(ev, s) {
   if (ev === 'PASSWORD_RECOVERY') { recovering = true; return newPassword(); }
   const id = s?.user?.id;
   if (!id) { me = null; return; }
+  const saved = s.user.user_metadata?.lang; // the choice follows the account to a new phone
+  if (!LANG && (saved === 'nb' || saved === 'en')) return setLang(saved);
+  if (LANG && saved !== LANG) sb.auth.updateUser({ data: { lang: LANG } }).catch(() => { });
   if (recovering || entering || (id === me && db?.uid === id)) return entering;
   me = id;
   if (store.get('db:' + id)?.ready) {
