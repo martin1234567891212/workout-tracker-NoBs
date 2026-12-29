@@ -343,7 +343,7 @@ function cleanImport(j) { // accepts backups from this version and the first one
   for (const r of Array.isArray(j?.workouts) ? j.workouts : []) {
     if (!goodRow(r) || r.day > today()) continue;
     const d = r.data, o = { type: d.type, ex: d.ex.slice(0, 60) };
-    if (d.type === 'cardio') Object.assign(o, { dist: n(d.dist, MAX.km), min: n(d.min, MAX.min), ...(Array.isArray(d.iv) && { iv: d.iv.slice(0, 40).map(v => ({ min: n(v?.min, MAX.min), dist: n(v?.dist, MAX.km), ...(v?.rest > 0 && { rest: n(v.rest, 3600) }) })) }) });
+    if (d.type === 'cardio') Object.assign(o, { dist: n(d.dist, MAX.km), min: n(d.min, MAX.min), ...(Array.isArray(d.iv) && { iv: d.iv.slice(0, 40).map(v => ({ min: n(v?.min, MAX.min), dist: n(v?.dist, MAX.km), ...(v?.spd > 0 && { spd: n(v.spd, 200) }), ...(v?.rest > 0 && { rest: n(v.rest, 3600) }) })) }) });
     else if (d.type === 'class') Object.assign(o, { min: n(d.min, MAX.min), effort: n(d.effort, 10) });
     else {
       o.sets = (Array.isArray(d.sets) ? d.sets : []).slice(0, 50).map(s => ({ r: n(s?.r, MAX.secs), w: n(s?.w, MAX.kg), ...(s?.warm && { warm: true }) })).filter(s => s.r > 0);

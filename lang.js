@@ -692,6 +692,9 @@ Legs with Priya|Beindag med Priya
 Minimize exercise|Minimer øvelsen
 Show exercise|Vis øvelsen
 Remove exercise|Fjern øvelsen
+km/h|km/t
+mph|mph
+Speed|Fart
 Add interval|Legg til intervall
 How to do it|Slik gjør du
 kg and km|kg og km
@@ -799,7 +802,7 @@ const RULES = [
   [/^, (.+) per (km|mile)$/, ', $1 per $2'],
   [/^(.+), (\d+) days$/, '$1, $2 dager'],
   [/^(.+?) (\d+x\d+.*)$/, '$1 $2'],
-  [/^(.+) \(rest (\d+) to (\d+) s\)$/, '$1 (pause $2 til $3 s)'], [/^(.+) \(rest (\d+) s\)$/, '$1 (pause $2 s)'], [/^(Minutes|Distance|Rest), interval (\d+)$/, '$1, intervall $2'],
+  [/^(.+) \(rest (\d+) to (\d+) s\)$/, '$1 (pause $2 til $3 s)'], [/^(.+) \(rest (\d+) s\)$/, '$1 (pause $2 s)'], [/^(Minutes|Speed|Distance|Rest), interval (\d+)$/, '$1, intervall $2'],
   [/^Search (\d+) exercises$/, 'Søk i $1 øvelser'], [/^(.+) over time, best (.+)$/, '$1 over tid, beste $2'], [/^did (.+)$/, 'gjorde $1'], [/^Set (\d+)$/, 'Sett $1'],
   [/^Interval (\d+)$/, 'Intervall $1'], [/^Remove interval (\d+)$/, 'Fjern intervall $1'], [/^fastest pace per (.+)$/, 'raskeste tempo per $1'], [/^Set (\d+) done$/, 'Sett $1 ferdig'], [/^(\d+) lines? not used$/, '$1 linjer ikke brukt'],
   [/^Lighter than your (.+) bar$/, 'Lettere enn stanga på $1'], [/^Each side: (.+), (.+) short$/, 'Hver side: $1, mangler $2'], [/^Each side: (.+)$/, 'Hver side: $1'], [/^Empty bar, (.+) short$/, 'Tom stang, mangler $1'],

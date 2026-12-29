@@ -128,6 +128,9 @@ const wRow = w => `<button data-a="openW" data-i="${esc(w.key)}"><span class="gr
 const S = () => db[ui.slot];              // the workout on screen: a live one, or a saved one being edited
 const workoutNow = () => S().from || S().wid;   // so a workout never competes with itself for records
 const FIELDS = ['w', 'r', 'dist', 'min', 'effort', 'iv'];
+// intervals are typed as time and speed (what a treadmill shows); the distance follows from those two
+const spdOf = v => v.spd ?? (v.dist > 0 && v.min > 0 ? rnd(v.dist / v.min * 60) : null);
+function ivDist(v) { if (v.spd == null) return; if (v.min > 0) v.dist = rnd(v.spd * v.min / 60, 1000); else delete v.dist; }
 const typed = s => !s.done && FIELDS.some(k => s[k] != null);
 function mkItem(ex, t, target = {}) {
   const l = lastLog(ex), n = t === 'cardio' || t === 'class' ? 1 : target.sets || (l && work(l.data).length) || 3;
@@ -166,7 +169,7 @@ function exCard(it, i) {
     const s = it.sets[0], hi = hint(it, 0), f = (k, lab, ph) => `<label class="f">${lab}<input id="s${i}-0-${k}" inputmode="decimal" autocomplete="off" data-k="${k}" data-i="${i}" data-j="0" value="${s[k] == null ? '' : k === 'dist' ? showD(s[k]) : s[k]}" placeholder="${ph ?? ''}"></label>`;
     if (it.t === 'cardio' && s.iv) {
       const cell = (n, k, lab, v) => `<input id="s${i}-0-${k}${n}" inputmode="decimal" autocomplete="off" aria-label="${lab}, interval ${n + 1}" data-k="${k}" data-n="${n}" data-i="${i}" data-j="0" value="${v ?? ''}" placeholder="0">`;
-      return h + `<div class="sets" style="margin-bottom:10px"><div class="set iv hd"><span>#</span><span>Min</span><span>${du()}</span><span>Rest (s)</span><span></span></div>${s.iv.map((v, n) => `<div class="set iv"><span class="b">${n + 1}</span>${cell(n, 'ivmin', 'Minutes', v.min)}${cell(n, 'ivdist', 'Distance', v.dist == null ? '' : showD(v.dist))}${cell(n, 'ivrest', 'Rest', v.rest)}${ico('x', 'ivRm', 'Remove interval ' + (n + 1), `data-i="${i}" data-n="${n}"`)}</div>`).join('')}</div><button class="btn full" style="margin-bottom:10px" data-a="ivAdd" data-i="${i}">Add interval</button>${s.pr ? `<p style="margin-bottom:10px"><span class="pr">${esc(s.pr)}</span></p>` : ''}<button class="btn full ${s.done ? 'isdone' : 'go'}" data-a="tick" data-i="${i}" data-j="0" aria-pressed="${s.done}">${s.done ? 'Done. Tap to undo' : 'Mark as done'}</button>${rmLink(i)}</div>`;
+      return h + `<div class="sets" style="margin-bottom:10px"><div class="set iv hd"><span>#</span><span>Min</span><span>${P().km ? 'km/h' : 'mph'}</span><span>Rest (s)</span><span></span></div>${s.iv.map((v, n) => `<div class="set iv"><span class="b">${n + 1}</span>${cell(n, 'ivmin', 'Minutes', v.min)}${cell(n, 'ivspd', 'Speed', spdOf(v) == null ? '' : showD(spdOf(v)))}${cell(n, 'ivrest', 'Rest', v.rest)}${ico('x', 'ivRm', 'Remove interval ' + (n + 1), `data-i="${i}" data-n="${n}"`)}</div>`).join('')}</div><button class="btn full" style="margin-bottom:10px" data-a="ivAdd" data-i="${i}">Add interval</button>${s.pr ? `<p style="margin-bottom:10px"><span class="pr">${esc(s.pr)}</span></p>` : ''}<button class="btn full ${s.done ? 'isdone' : 'go'}" data-a="tick" data-i="${i}" data-j="0" aria-pressed="${s.done}">${s.done ? 'Done. Tap to undo' : 'Mark as done'}</button>${rmLink(i)}</div>`;
     }
     return h + `<div class="two" style="margin:12px 0">${it.t === 'cardio' ? f('dist', `Distance (${du()})`, hi.dist != null ? showD(hi.dist) : '') : f('effort', 'Effort (1 to 10)', hi.effort)}${f('min', 'Minutes', hi.min)}</div>${it.t === 'cardio' ? `<button class="btn full" style="margin-bottom:10px" data-a="ivAdd" data-i="${i}">Add interval</button>` : ''}${s.pr ? `<p style="margin-bottom:10px"><span class="pr">${esc(s.pr)}</span></p>` : ''}<button class="btn full ${s.done ? 'isdone' : 'go'}" data-a="tick" data-i="${i}" data-j="0" aria-pressed="${s.done}">${s.done ? 'Done. Tap to undo' : 'Mark as done'}</button>${rmLink(i)}</div>`;
   }
@@ -192,8 +195,8 @@ function commit(it, j) { // fill a set's gaps from the hints, then check it make
   const s = it.sets[j], h = hint(it, j), bad = (k, m) => ({ k, m });
   if (it.t === 'cardio' && s.iv) {
     const at = s.iv.findIndex(v => !(v.min > 0) || v.dist < 0); if (at >= 0) return bad('ivmin' + at, 'Enter the minutes for every interval.');
-    const m = rnd(s.iv.reduce((a, v) => a + v.min, 0)), d = s.iv.reduce((a, v) => a + (v.dist || 0), 0);
-    if (m > MAX.min) return bad('ivmin0', 'Check the time. The limit is 24 hours.'); if (d > MAX.km) return bad('ivdist0', `Check the distance. The limit is ${showD(MAX.km)} ${du()}.`);
+    const m = rnd(s.iv.reduce((a, v) => a + v.min, 0)), d = rnd(s.iv.reduce((a, v) => a + (v.dist || 0), 0), 1000);
+    if (m > MAX.min) return bad('ivmin0', 'Check the time. The limit is 24 hours.'); if (d > MAX.km) return bad('ivspd0', `Check the distance. The limit is ${showD(MAX.km)} ${du()}.`);
     s.min = m; s.dist = d; return null;
   }
   if (it.t === 'cardio' || it.t === 'class') {
@@ -275,7 +278,7 @@ function rowsFrom(s, dur) {
     if (it.note) d.note = it.note; else delete d.note;
     const pr = done.map(x => x.pr).filter(Boolean).at(-1); if (pr) d.pr = pr; else delete d.pr;
     if (s.plan) d.session = s.plan;
-    if (it.t === 'cardio') { Object.assign(d, { dist: done[0].dist, min: done[0].min }); if (done[0].iv) d.iv = done[0].iv.map(v => ({ min: v.min, dist: v.dist || 0, ...(v.rest > 0 && { rest: Math.round(Math.min(v.rest, 3600)) }) })); else delete d.iv; }
+    if (it.t === 'cardio') { Object.assign(d, { dist: done[0].dist, min: done[0].min }); if (done[0].iv) d.iv = done[0].iv.map(v => ({ min: v.min, dist: v.dist || 0, ...(spdOf(v) > 0 && { spd: spdOf(v) }), ...(v.rest > 0 && { rest: Math.round(Math.min(v.rest, 3600)) }) })); else delete d.iv; }
     else if (it.t === 'class') Object.assign(d, { min: done[0].min, effort: done[0].effort });
     else d.sets = done.map(x => ({ r: x.r, w: x.w || 0, ...(x.warm && { warm: true }), ...(x.rpe && { rpe: x.rpe }) }));
     return [{ lid: it.lid, day: s.day, data: d }];
@@ -610,9 +613,10 @@ const act = {
     const s = it(b).sets[0], l = s.iv?.at(-1); if (s.iv?.length >= 40) return toast('40 intervals is the limit.');
     if (!s.iv) s.iv = s.min != null || s.dist != null ? [{ min: s.min, dist: s.dist }, {}] : [{}];
     else { // the new one carries on the latest change, up or down: 60, 90 gives 120, and 100, 80 gives 60
+      for (const v of s.iv) { const k = spdOf(v); if (k != null) v.spd = k; }
       const p = s.iv.at(-2), next = { ...l };
-      for (const k of ['min', 'dist', 'rest']) if (p?.[k] != null && l[k] != null) { const v = l[k] + (l[k] - p[k]); if (v > 0) next[k] = Math.round(v * 100) / 100; }
-      s.iv.push(next);
+      for (const k of ['min', 'spd', 'rest']) if (p?.[k] != null && l[k] != null) { const v = l[k] + (l[k] - p[k]); if (v > 0) next[k] = Math.round(v * 100) / 100; }
+      ivDist(next); s.iv.push(next);
     }
     s.done = false; s.pr = ''; save(); render(); },
   ivRm(b) { const s = it(b).sets[0]; s.iv.splice(+b.dataset.n, 1); if (!s.iv.length) { delete s.iv; delete s.min; delete s.dist; } s.done = false; s.pr = ''; save(); render(); },
@@ -766,7 +770,7 @@ document.addEventListener('focusin', e => { if (e.target.matches('.set input,.tw
 document.addEventListener('input', e => { // saves as you type, without redrawing, so nothing jumps and no tap gets lost
   const t = e.target, d = t.dataset;
   if (d.k) {
-    const s = S().items[d.i].sets[d.j], n = num(t.value), iv = d.k.startsWith('iv'), o = iv ? s.iv[d.n] : s, k = iv ? d.k.slice(2) : d.k; if (n == null) delete o[k]; else o[k] = k === 'w' ? readW(n) : k === 'dist' ? readD(n) : n;
+    const s = S().items[d.i].sets[d.j], n = num(t.value), iv = d.k.startsWith('iv'), o = iv ? s.iv[d.n] : s, k = iv ? d.k.slice(2) : d.k; if (iv && o.spd == null && spdOf(o) != null) o.spd = spdOf(o); if (n == null) delete o[k]; else o[k] = k === 'w' ? readW(n) : k === 'dist' || k === 'spd' ? readD(n) : n; if (iv) { ivDist(o); if (k === 'spd' && n == null) delete o.dist; }
     if (s.done) { s.done = false; s.pr = ''; const row = t.closest('.set'), b = row?.querySelector('.tick') || t.closest('.ex').querySelector('.isdone'); if (row) { row.classList.remove('ok'); if (row.nextElementSibling?.matches('.pr')) row.nextElementSibling.remove(); } else if (b) { b.className = 'btn full go'; b.textContent = 'Mark as done'; } b?.setAttribute('aria-pressed', 'false'); }
     return save();
   }

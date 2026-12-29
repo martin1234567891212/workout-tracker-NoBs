@@ -497,6 +497,8 @@ Legs with Priya|יום רגליים עם Priya
 Minimize exercise|מזעור התרגיל
 Show exercise|הצגת התרגיל
 Remove exercise|הסרת התרגיל
+km/h|קמ״ש
+Speed|מהירות
 Add interval|הוספת אינטרוול
 How to do it|איך עושים
 kg and km|ק״ג וק״מ
