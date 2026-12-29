@@ -32,13 +32,13 @@ const nice = s => {
   if (s === t) return 'Today';
   if (s === addDays(t, -1)) return 'Yesterday';
   if (s === addDays(t, 1)) return 'Tomorrow';
-  return dt(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(s.slice(0, 4) !== t.slice(0, 4) && { year: 'numeric' }) });
+  return dt(s).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short', ...(s.slice(0, 4) !== t.slice(0, 4) && { year: 'numeric' }) });
 };
 const niceLow = s => nice(s).replace(/^(Today|Yesterday|Tomorrow)$/, m => m.toLowerCase());
-const short = s => dt(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const short = s => dt(s).toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
 const num = v => { const n = typeof v === 'number' ? v : parseFloat(String(v ?? '').trim().replace(',', '.')); return Number.isFinite(n) ? n : null; };
 const rnd = (n, p = 100) => Math.round(n * p) / p;
-const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const plural = (n, w) => n + ' ' + (NB && NOUN[w] ? NOUN[w][n === 1 ? 0 : 1] : w + (n === 1 ? '' : 's'));
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const hm = ms => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : ''); };
 const LB = 2.2046226, MI = .6213712;
@@ -128,8 +128,12 @@ function setText(d, s) {
   if (d.type === 'lift') return `${showW(s.w || 0)} × ${s.r}`;
   return s.w ? `${r} + ${showW(s.w)} ${wu()}` : timed(d.ex) ? r : r + ' reps';
 }
+function restText(iv) { // "rest 60 to 90 s", or nothing
+  const r = iv.map(v => v.rest).filter(v => v > 0); if (!r.length) return '';
+  const lo = Math.min(...r), hi = Math.max(...r); return lo === hi ? ` (rest ${lo} s)` : ` (rest ${lo} to ${hi} s)`;
+}
 function desc(d) {
-  if (d.type === 'cardio') return `${showD(+d.dist || 0)} ${du()} in ${rnd(+d.min || 0)} min` + (d.dist > 0 && d.min > 0 ? `, ${pace(d.min / (P().km ? d.dist : d.dist * MI))} per ${du()}` : '');
+  if (d.type === 'cardio') return (Array.isArray(d.iv) && d.iv.length > 1 ? plural(d.iv.length, 'interval') + restText(d.iv) + ', ' : '') + `${showD(+d.dist || 0)} ${du()} in ${rnd(+d.min || 0)} min` + (d.dist > 0 && d.min > 0 ? `, ${pace(d.min / (P().km ? d.dist : d.dist * MI))} per ${du()}` : '');
   if (d.type === 'class') return `${rnd(+d.min || 0)} min, effort ${+d.effort || 0}/10`;
   return (Array.isArray(d.sets) ? d.sets : []).map(x => (x.warm ? 'warm-up ' : '') + setText(d, x)).join(', ') + (d.type === 'lift' ? ' ' + wu() : '');
 }
@@ -327,7 +331,7 @@ function cleanImport(j) { // accepts backups from this version and the first one
   for (const r of Array.isArray(j?.workouts) ? j.workouts : []) {
     if (!goodRow(r) || r.day > today()) continue;
     const d = r.data, o = { type: d.type, ex: d.ex.slice(0, 60) };
-    if (d.type === 'cardio') Object.assign(o, { dist: n(d.dist, MAX.km), min: n(d.min, MAX.min) });
+    if (d.type === 'cardio') Object.assign(o, { dist: n(d.dist, MAX.km), min: n(d.min, MAX.min), ...(Array.isArray(d.iv) && { iv: d.iv.slice(0, 40).map(v => ({ min: n(v?.min, MAX.min), dist: n(v?.dist, MAX.km), ...(v?.rest > 0 && { rest: n(v.rest, 3600) }) })) }) });
     else if (d.type === 'class') Object.assign(o, { min: n(d.min, MAX.min), effort: n(d.effort, 10) });
     else {
       o.sets = (Array.isArray(d.sets) ? d.sets : []).slice(0, 50).map(s => ({ r: n(s?.r, MAX.secs), w: n(s?.w, MAX.kg), ...(s?.warm && { warm: true }) })).filter(s => s.r > 0);

@@ -102,3 +102,7 @@ button:not(:disabled):active{scale:.97}
 /* the barbell gets the full width, with the weight buttons under it */
 .bar{grid-template-columns:72px 1fr 72px;row-gap:8px;margin:12px 0 4px}.bar>div{grid-column:1/-1}.bar>p{margin:0;text-align:center}.bar .btn{min-height:56px;font-size:26px}
 .set{min-height:60px}.set input,.set .num,.set .prev{min-height:52px}.set .tick{height:52px}.set.hd{min-height:0}.sets{gap:8px;margin-top:14px}
+/* all categories visible at once, no sideways scrolling */
+#exch{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible}#exch button{min-height:44px;padding:4px 6px;border-radius:10px;line-height:1.15;font-size:14px}
+/* intervals: one tidy row each */
+.set.iv{grid-template-columns:24px 1fr 1fr 1fr 40px;gap:6px}.set.iv>*{min-width:0}
