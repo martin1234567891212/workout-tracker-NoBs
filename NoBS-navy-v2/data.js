@@ -1,0 +1,214 @@
+// Exercise library and ready-made programmes.
+// Each line: name | equipment. Groups are keyed by main muscle.
+// Kinds: lift (weight x reps), body (reps, optional added weight), cardio (distance + time), class (minutes + effort).
+// A name ending in " (time)" is a timed hold: its "reps" are seconds.
+const LIB_TEXT = {
+  Chest: `Bench press|barbell
+Incline bench press|barbell
+Decline bench press|barbell
+Close-grip bench press|barbell
+Dumbbell bench press|dumbbell
+Incline dumbbell press|dumbbell
+Dumbbell fly|dumbbell
+Incline dumbbell fly|dumbbell
+Cable fly|cable
+Low-to-high cable fly|cable
+Chest press machine|machine
+Incline chest press machine|machine
+Pec deck|machine
+Smith machine bench press|machine
+Push-up|bodyweight
+Incline push-up|bodyweight
+Decline push-up|bodyweight
+Diamond push-up|bodyweight
+Dip|bodyweight`,
+  Back: `Deadlift|barbell
+Barbell row|barbell
+Pendlay row|barbell
+Rack pull|barbell
+T-bar row|barbell
+Dumbbell row|dumbbell
+Chest-supported dumbbell row|dumbbell
+Lat pulldown|cable
+Close-grip lat pulldown|cable
+Straight-arm pulldown|cable
+Seated cable row|cable
+Single-arm cable row|cable
+Row machine|machine
+High row machine|machine
+Assisted pull-up machine|machine
+Back extension|bodyweight
+Pull-up|bodyweight
+Chin-up|bodyweight
+Inverted row|bodyweight
+Barbell shrug|barbell
+Dumbbell shrug|dumbbell`,
+  Shoulders: `Overhead press|barbell
+Push press|barbell
+Upright row|barbell
+Seated dumbbell press|dumbbell
+Arnold press|dumbbell
+Lateral raise|dumbbell
+Front raise|dumbbell
+Rear delt fly|dumbbell
+Cable lateral raise|cable
+Face pull|cable
+Shoulder press machine|machine
+Lateral raise machine|machine
+Reverse pec deck|machine
+Smith machine shoulder press|machine
+Landmine press|barbell
+Pike push-up|bodyweight
+Handstand push-up|bodyweight
+Handstand hold (time)|bodyweight`,
+  Arms: `Biceps curl|dumbbell
+Barbell curl|barbell
+EZ-bar curl|barbell
+Hammer curl|dumbbell
+Incline dumbbell curl|dumbbell
+Concentration curl|dumbbell
+Preacher curl|barbell
+Preacher curl machine|machine
+Cable curl|cable
+Rope hammer curl|cable
+Triceps pushdown|cable
+Rope pushdown|cable
+Overhead cable extension|cable
+Overhead dumbbell extension|dumbbell
+Skull crusher|barbell
+Triceps kickback|dumbbell
+Triceps extension machine|machine
+Bench dip|bodyweight
+Wrist curl|dumbbell
+Reverse curl|barbell`,
+  Legs: `Squat|barbell
+Front squat|barbell
+Box squat|barbell
+Goblet squat|dumbbell
+Hack squat|machine
+Smith machine squat|machine
+Leg press|machine
+Leg extension|machine
+Bulgarian split squat|dumbbell
+Dumbbell lunge|dumbbell
+Walking lunge|dumbbell
+Reverse lunge|dumbbell
+Step-up|dumbbell
+Romanian deadlift|barbell
+Dumbbell Romanian deadlift|dumbbell
+Stiff-leg deadlift|barbell
+Sumo deadlift|barbell
+Trap bar deadlift|barbell
+Good morning|barbell
+Lying leg curl|machine
+Seated leg curl|machine
+Standing calf raise|machine
+Seated calf raise|machine
+Leg press calf raise|machine
+Hip adduction machine|machine
+Bodyweight squat|bodyweight
+Lunge|bodyweight
+Jump squat|bodyweight
+Pistol squat|bodyweight
+Nordic curl|bodyweight
+Calf raise|bodyweight
+Wall sit (time)|bodyweight`,
+  Glutes: `Hip thrust|barbell
+Smith machine hip thrust|machine
+Hip thrust machine|machine
+Cable pull-through|cable
+Cable kickback|cable
+Glute kickback machine|machine
+Hip abduction machine|machine
+Kettlebell swing|kettlebell
+Glute bridge|bodyweight
+Single-leg glute bridge|bodyweight`,
+  Core: `Sit-up|bodyweight
+Crunch|bodyweight
+Bicycle crunch|bodyweight
+Leg raise|bodyweight
+Hanging leg raise|bodyweight
+Hanging knee raise|bodyweight
+Russian twist|bodyweight
+Mountain climber|bodyweight
+Dead bug|bodyweight
+Bird dog|bodyweight
+Ab wheel rollout|bodyweight
+Plank (time)|bodyweight
+Side plank (time)|bodyweight
+Hollow hold (time)|bodyweight
+L-sit (time)|bodyweight
+Cable crunch|cable
+Pallof press|cable
+Woodchopper|cable
+Ab crunch machine|machine`,
+  'Full body': `Power clean|barbell
+Clean and jerk|barbell
+Snatch|barbell
+Thruster|barbell
+Kettlebell clean and press|kettlebell
+Kettlebell snatch|kettlebell
+Turkish get-up|kettlebell
+Farmer's carry|dumbbell
+Burpee|bodyweight
+Jumping jack|bodyweight
+Dead hang (time)|bodyweight`,
+  Cardio: `Running|cardio
+Treadmill|cardio
+Walking|cardio
+Incline walk|cardio
+Hiking|cardio
+Cycling|cardio
+Exercise bike|cardio
+Rowing|cardio
+Ski machine|cardio
+Cross trainer|cardio
+Swimming|cardio
+Stair climber|class
+Skipping rope|class`,
+  'Classes and sport': `Football|class
+Yoga|class
+Pilates|class
+Spinning|class
+HIIT class|class
+Circuit training|class
+Boxing|class
+Martial arts|class
+Dance class|class
+Climbing|class
+Basketball|class
+Tennis|class
+Padel|class
+Badminton|class
+Rugby|class
+Skiing|class
+Stretching|class`
+};
+const LIB = [];
+for (const [muscle, text] of Object.entries(LIB_TEXT))
+  for (const line of text.split('\n')) {
+    const [n, equip] = line.split('|');
+    const t = equip === 'cardio' ? 'cardio' : equip === 'class' ? 'class' : equip === 'bodyweight' ? 'body' : 'lift';
+    LIB.push({ n, equip, muscle, t });
+  }
+const MUSCLES = Object.keys(LIB_TEXT);
+
+// Programmes: each routine is [name, [[exercise, sets, reps], ...]]
+const PROGRAMMES = [
+  { id: 'full', name: 'Full body', days: 3, level: 'New to lifting', blurb: 'Two workouts, alternated. The simplest way to get strong.', plan: [1, 3, 5], cycle: [0, 1, 0], routines: [
+    ['Full body A', [['Squat', 3, 5], ['Bench press', 3, 5], ['Barbell row', 3, 8], ['Plank (time)', 3, 40]]],
+    ['Full body B', [['Deadlift', 2, 5], ['Overhead press', 3, 5], ['Lat pulldown', 3, 10], ['Dumbbell lunge', 3, 10]]] ] },
+  { id: 'ul', name: 'Upper and lower', days: 4, level: 'Some experience', blurb: 'Every muscle twice a week, with a day off in the middle.', plan: [1, 2, 4, 5], cycle: [0, 1, 0, 1], routines: [
+    ['Upper body', [['Bench press', 4, 6], ['Barbell row', 4, 8], ['Seated dumbbell press', 3, 10], ['Lat pulldown', 3, 10], ['Biceps curl', 3, 12], ['Triceps pushdown', 3, 12]]],
+    ['Lower body', [['Squat', 4, 6], ['Romanian deadlift', 3, 8], ['Leg press', 3, 12], ['Lying leg curl', 3, 12], ['Standing calf raise', 4, 12]]] ] },
+  { id: 'ppl', name: 'Push, pull, legs', days: 3, level: 'Some experience', blurb: 'One focus a day. Run it once a week, or twice if you train six days.', plan: [1, 3, 5], cycle: [0, 1, 2], routines: [
+    ['Push', [['Bench press', 4, 6], ['Seated dumbbell press', 3, 10], ['Incline dumbbell press', 3, 10], ['Lateral raise', 3, 15], ['Triceps pushdown', 3, 12]]],
+    ['Pull', [['Deadlift', 3, 5], ['Lat pulldown', 3, 10], ['Seated cable row', 3, 10], ['Face pull', 3, 15], ['Hammer curl', 3, 12]]],
+    ['Legs', [['Squat', 4, 6], ['Romanian deadlift', 3, 8], ['Leg press', 3, 12], ['Lying leg curl', 3, 12], ['Standing calf raise', 4, 12]]] ] },
+  { id: 'db', name: 'Dumbbells only', days: 3, level: 'Home or busy gym', blurb: 'One pair of dumbbells and a bench.', plan: [1, 3, 5], cycle: [0, 1, 0], routines: [
+    ['Dumbbells A', [['Goblet squat', 3, 10], ['Dumbbell bench press', 3, 10], ['Dumbbell row', 3, 10], ['Lateral raise', 3, 15], ['Biceps curl', 3, 12]]],
+    ['Dumbbells B', [['Dumbbell Romanian deadlift', 3, 10], ['Seated dumbbell press', 3, 10], ['Bulgarian split squat', 3, 8], ['Chest-supported dumbbell row', 3, 10], ['Overhead dumbbell extension', 3, 12]]] ] },
+  { id: 'home', name: 'No equipment', days: 3, level: 'At home', blurb: 'Your bodyweight and a bit of floor.', plan: [1, 3, 5], cycle: [0, 1, 0], routines: [
+    ['Home A', [['Push-up', 3, 10], ['Bodyweight squat', 3, 20], ['Glute bridge', 3, 15], ['Plank (time)', 3, 40]]],
+    ['Home B', [['Lunge', 3, 12], ['Incline push-up', 3, 12], ['Mountain climber', 3, 30], ['Side plank (time)', 3, 30]]] ] }
+];
