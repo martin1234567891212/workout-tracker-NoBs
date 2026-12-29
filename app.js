@@ -44,7 +44,13 @@ function render() {
   if (!db) return welcome();
   const html = (VIEWS[ui.v] || VIEWS.today)();
   $('view').innerHTML = (db.sample ? `<div class="sample"><span>Sample data, so you can look around</span><button data-a="${EMBED ? 'demo' : 'endDemo'}">${EMBED ? 'Start again' : 'Leave'}</button></div>` : '') + html;
-  dock(); if (ui.v === 'exercise') drawChart(); awake();
+  dock(); if (ui.v === 'exercise') drawChart(); awake(); enter();
+}
+let shown = '';
+function enter() { // a short fade when you go somewhere new, never when the same screen just redraws
+  const key = ui.v + '|' + (ui.arg ?? '') + '|' + (ui.v === 'progress' ? ui.seg : '');
+  if (key === shown) return; const first = !shown; shown = key;
+  if (!first && !matchMedia('(prefers-reduced-motion: reduce)').matches) $('view').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' });
 }
 function dock() {
   const s = db.session, inS = ui.v === 'session', tabs = [['today', 'Today'], ['routines', 'Routines'], ['progress', 'Progress'], ['friends', 'Friends']];

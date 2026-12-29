@@ -89,3 +89,11 @@ html{touch-action:manipulation}
 #dock.tucked #rest,#dock.tucked .mini{display:none}
 #handle{position:absolute;right:0;bottom:calc(100% + 8px);min-height:44px;padding:8px 14px;border-radius:22px 0 0 22px;background:var(--red);color:#fff;font-weight:700}
 #handle[hidden]{display:none}
+
+/* quick, soft entrances */
+dialog[open]{animation:sheetin .24s cubic-bezier(.22,1,.36,1)}
+dialog[open]::backdrop{animation:fadein .24s ease-out}
+#toast{animation:fadein .18s ease-out}
+button:not(:disabled):active{scale:.97}
+@keyframes sheetin{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
