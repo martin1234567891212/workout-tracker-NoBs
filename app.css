@@ -97,3 +97,6 @@ dialog[open]::backdrop{animation:fadein .16s ease-out}
 button:not(:disabled):active{scale:.97}
 @keyframes sheetin{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
+.swap{display:grid;margin:10px 0 8px}.swap>p{grid-area:1/1;margin:0}.swap>.off{visibility:hidden}
+html{scrollbar-gutter:stable}
+.seg button{transition:background-color .12s,color .12s}
