@@ -158,8 +158,7 @@ function loadSupa() {
   if (EMBED) return Promise.reject(new Error('Accounts are switched off in this preview.'));
   if (sb) return Promise.resolve(sb);
   return supaP ||= new Promise((ok, no) => {
-    const go = () => { sb = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
-      auth: { lock: (name, wait, fn) => fn() }, // the browser's tab lock can get stuck on phones and freeze log in
+    const go = () => { if (!window.supabase) { supaP = null; return no(new Error('The app couldn’t start the sign-in part. Reload the page and try again.')); } sb = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
       global: { fetch: (url, o = {}) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 20000); return fetch(url, { ...o, signal: o.signal || c.signal }).finally(() => clearTimeout(t)); } }
     }); sb.auth.onAuthStateChange((ev, s) => { setTimeout(() => onAuth(ev, s), 0); }); ok(sb); };
     if (window.supabase) return go();

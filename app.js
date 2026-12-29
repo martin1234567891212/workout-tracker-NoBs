@@ -111,7 +111,7 @@ const wRow = w => `<button data-a="openW" data-i="${esc(w.key)}"><span class="gr
 
 /* ---------- workout screen ---------- */
 const S = () => db[ui.slot];              // the workout on screen: a live one, or a saved one being edited
-const self = () => S().from || S().wid;   // so a workout never competes with itself for records
+const workoutNow = () => S().from || S().wid;   // so a workout never competes with itself for records
 const FIELDS = ['w', 'r', 'dist', 'min', 'effort'];
 const typed = s => !s.done && FIELDS.some(k => s[k] != null);
 function mkItem(ex, t, target = {}) {
@@ -124,12 +124,12 @@ function startWith(name, items, extra) {
   begin(name, items, extra);
 }
 function hint(it, j) { // what an empty box suggests: this session's last set, last time's matching set, or the routine's target
-  const l = lastLog(it.ex, self(), S().day), p = l ? work(l.data) : [], k = it.sets.slice(0, j).filter(s => !s.warm).length, q = p[Math.min(k, p.length - 1)], b = it.sets.slice(0, j).filter(s => s.done && !s.warm).at(-1);
+  const l = lastLog(it.ex, workoutNow(), S().day), p = l ? work(l.data) : [], k = it.sets.slice(0, j).filter(s => !s.warm).length, q = p[Math.min(k, p.length - 1)], b = it.sets.slice(0, j).filter(s => s.done && !s.warm).at(-1);
   return { r: q?.r || it.target || (timed(it.ex) ? 30 : 8), w: b?.w ?? q?.w ?? (it.t === 'body' ? 0 : null), dist: l?.data.dist, min: l?.data.min, effort: l?.data.effort || 5, prev: p[k] };
 }
 function goUp(it) { // hit every rep at one weight last time? Suggest the next jump.
   if (ui.slot === 'edit' || it.t !== 'lift' || !it.target || it.skipUp || it.sets.some(s => s.done || s.w != null)) return 0;
-  const l = lastLog(it.ex, self(), S().day), w = l ? work(l.data) : [], top = Math.max(0, ...w.map(s => s.w));
+  const l = lastLog(it.ex, workoutNow(), S().day), w = l ? work(l.data) : [], top = Math.max(0, ...w.map(s => s.w));
   if (!top || w.length < it.sets.length || !w.every(s => s.w === top && s.r >= it.target)) return 0;
   return top + (P().kg ? (info(it.ex)?.equip === 'dumbbell' ? 1 : 2.5) : 5 / LB);
 }
@@ -137,7 +137,7 @@ const showsW = it => it.t === 'lift' || it.addW || it.sets.some(s => s.w > 0);
 const curSet = it => { const j = it.sets.findIndex(s => !s.done); return j < 0 ? it.sets.length - 1 : j; };
 const curW = (it, c) => it.sets[c].w ?? hint(it, c).w ?? readW(barW());
 function exCard(it, i) {
-  const x = info(it.ex), l = lastLog(it.ex, self(), S().day), up = goUp(it), W = showsW(it), T = timed(it.ex);
+  const x = info(it.ex), l = lastLog(it.ex, workoutNow(), S().day), up = goUp(it), W = showsW(it), T = timed(it.ex);
   let h = `<div class="ex" id="ex${i}"><div class="row sp"><div class="grow"><h3>${esc(nm(it.ex))}</h3><p class="sm mut">${l ? 'Last time ' + niceLow(l.day) : 'First time logging this'}${it.target ? `, aim for ${it.target}${T ? ' seconds' : ' reps'}` : ''}</p></div>${ico('more', 'exMenu', 'Options for ' + esc(nm(it.ex)), `data-i="${i}"`)}</div>`;
   if (it.note) h += `<p class="note" style="margin-top:8px">${esc(it.note)}</p>`;
   if (it.t === 'cardio' || it.t === 'class') {
@@ -180,13 +180,13 @@ function commit(it, j) { // fill a set's gaps from the hints, then check it make
   s.w = w || 0; s.r = r; return null;
 }
 function odd(it, s) { // possible, but probably a typo
-  const b = best(it.ex, self()); if (!b.n) return '';
+  const b = best(it.ex, workoutNow()); if (!b.n) return '';
   if (it.t === 'lift' && b.w > 0 && s.w > b.w * 1.5 && s.w > b.w + 20) return `${showW(s.w)} ${wu()} is a big jump. Your best is ${showW(b.w)} ${wu()}.`;
   if (it.t === 'cardio' && s.dist >= 1 && s.min / s.dist < 1) return `That works out at ${fmt(showD(s.dist / s.min * 60))} ${du()} an hour.`;
   return '';
 }
 function setDone(it, s) {
-  const b = best(it.ex, self());
+  const b = best(it.ex, workoutNow());
   for (const q of it.sets) if (q !== s && q.done && !q.warm) { b.w = Math.max(b.w, q.w || 0); b.e1 = Math.max(b.e1, e1rm(q)); b.r = Math.max(b.r, q.r || 0); }
   s.pr = prOf(it.t, it.ex, s, b); s.done = true; if (ui.slot === 'session') S().last = Date.now();
 }
@@ -259,7 +259,7 @@ function finishSheet() {
 async function saveWorkout() {
   const s = S(), ed = ui.slot === 'edit', now = Date.now(), dur = ed ? s.dur || 0 : Math.max(60000, (s.last || now) - s.start), rows = rowsFrom(s, dur);
   if (!rows.length) return toast('Tick off at least one set first.');
-  for (const r of db.rows) if (!r.deleted && keyOf(r) === self() && !rows.some(n => n.lid === r.lid)) r.deleted = now - UNDO - 1000;
+  for (const r of db.rows) if (!r.deleted && keyOf(r) === workoutNow() && !rows.some(n => n.lid === r.lid)) r.deleted = now - UNDO - 1000;
   for (const n of rows) { const r = db.rows.find(x => x.lid === n.lid); if (r) Object.assign(r, { day: n.day, data: n.data, dirty: now, deleted: 0 }); else db.rows.push({ ...n, dirty: now }); }
   const all = s.items.every(it => it.sets.some(x => x.done));
   db[ui.slot] = null; if (!ed) db.rest = null; ui.slot = 'session'; touch(); closeSheet();
