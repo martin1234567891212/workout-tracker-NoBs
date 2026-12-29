@@ -13,7 +13,7 @@ const KEY = 'nobs2:';
 const MAX = { kg: 1000, reps: 1000, secs: 86400, km: 500, min: 1440 };
 const DEF = {
   goal: 3, days: {}, sched: {}, time: '18:00', kg: true, km: true, custom: [], tpl: [], routines: null,
-  restSec: 90, autoRest: true, sound: true, vibrate: true, awake: true, theme: 'auto', barKg: 20, barLb: 45
+  restSec: 90, autoRest: true, sound: true, vibrate: true, awake: true, theme: 'dark', barKg: 20, barLb: 45
 };
 
 /* ---------- helpers ---------- */
@@ -158,10 +158,14 @@ function loadSupa() {
   if (EMBED) return Promise.reject(new Error('Accounts are switched off in this preview.'));
   if (sb) return Promise.resolve(sb);
   return supaP ||= new Promise((ok, no) => {
-    const go = () => { sb = window.supabase.createClient(SUPA_URL, SUPA_KEY); sb.auth.onAuthStateChange((ev, s) => { setTimeout(() => onAuth(ev, s), 0); }); ok(sb); };
+    const go = () => { sb = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
+      auth: { lock: (name, wait, fn) => fn() }, // the browser's tab lock can get stuck on phones and freeze log in
+      global: { fetch: (url, o = {}) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 20000); return fetch(url, { ...o, signal: o.signal || c.signal }).finally(() => clearTimeout(t)); } }
+    }); sb.auth.onAuthStateChange((ev, s) => { setTimeout(() => onAuth(ev, s), 0); }); ok(sb); };
     if (window.supabase) return go();
     const s = document.createElement('script'); s.src = SUPA_JS; s.onload = go;
     s.onerror = () => { s.remove(); supaP = null; no(new Error('No connection. Check your internet and try again.')); };
+    const slow = setTimeout(() => s.onerror(), 15000); s.addEventListener('load', () => clearTimeout(slow));
     document.head.append(s);
   });
 }
@@ -174,7 +178,7 @@ function plain(e) { // turn technical errors into something a person can act on
   if (/validate email|invalid format|email address.*invalid/i.test(m)) return 'Check the email address. It doesn’t look right.';
   if (/password.*(characters|weak|least)/i.test(m)) return 'Use a longer password: 8 characters or more.';
   if (/rate limit|too many|after \d+ seconds/i.test(m)) return 'Too many tries. Wait a minute, then try again.';
-  if (/fetch|network|load failed/i.test(m)) return 'No connection. Check your internet and try again.';
+  if (/fetch|network|load failed|abort|timed out/i.test(m)) return 'No connection. Check your internet and try again.';
   if (/invite/i.test(m)) return 'That invite code didn’t work. Check it with whoever sent it.';
   return m || 'Something went wrong. Try again.';
 }
