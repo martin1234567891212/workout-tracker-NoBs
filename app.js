@@ -20,7 +20,7 @@ function toast(t, btn, fn) {
   const e = $('toast'), s = document.createElement('span'); e.textContent = ''; s.textContent = t; e.append(s);
   if (btn) { const b = document.createElement('button'); b.textContent = btn; b.onclick = () => { e.style.display = 'none'; fn(); }; e.append(b); }
   ($('sheet').open ? $('sheet') : document.body).append(e); e.style.display = 'flex';
-  clearTimeout(toastT); toastT = setTimeout(() => e.style.display = 'none', btn ? 6000 : 3500);
+  clearTimeout(toastT); toastT = setTimeout(() => e.style.display = 'none', btn ? 4000 : 3500);
 }
 function sheet(html, tall) { const d = $('sheet'); freeToast(); const title = () => d.querySelector('h2')?.textContent, was = d.open ? title() : null, at = d.scrollTop; d.className = tall ? 'tall' : ''; d.innerHTML = html; translate(d); if (!d.open) d.showModal(); d.scrollTop = was && was === title() ? at : 0; }
 const closeSheet = () => { freeToast(); if ($('sheet').open) $('sheet').close(); };

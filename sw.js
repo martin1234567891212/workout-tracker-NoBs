@@ -1,5 +1,5 @@
 // Keeps NoBS working with no signal. Always tries the network first, so updates arrive on the next open.
-const CACHE = 'nobs-v23';
+const CACHE = 'nobs-v24';
 const FILES = ['./', 'index.html', 'app.css', 'lang.js', 'data.js', 'core.js', 'app.js', 'archivo.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(async c => { await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))); await c.add(LIB).catch(() => { }); }).then(() => self.skipWaiting())));
