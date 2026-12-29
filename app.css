@@ -98,5 +98,7 @@ button:not(:disabled):active{scale:.97}
 @keyframes sheetin{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .swap{display:grid;margin:10px 0 8px}.swap>p{grid-area:1/1;margin:0}.swap>.off{visibility:hidden}
-html{scrollbar-gutter:stable}
 .seg button{transition:background-color .12s,color .12s}
+/* the barbell gets the full width, with the weight buttons under it */
+.bar{grid-template-columns:72px 1fr 72px;row-gap:8px;margin:12px 0 4px}.bar>div{grid-column:1/-1}.bar>p{margin:0;text-align:center}.bar .btn{min-height:56px;font-size:26px}
+.set{min-height:60px}.set input,.set .num,.set .prev{min-height:52px}.set .tick{height:52px}.set.hd{min-height:0}.sets{gap:8px;margin-top:14px}
