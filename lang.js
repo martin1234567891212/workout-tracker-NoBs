@@ -689,6 +689,9 @@ Easy run|Rolig løpetur
 Push day|Pressdag
 Seat height 4, slow on the way down|Setehøyde 4, rolig ned
 Legs with Priya|Beindag med Priya
+Minimize exercise|Minimer øvelsen
+Show exercise|Vis øvelsen
+Remove exercise|Fjern øvelsen
 Add interval|Legg til intervall
 How to do it|Slik gjør du
 kg and km|kg og km

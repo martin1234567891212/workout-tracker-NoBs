@@ -494,6 +494,9 @@ Easy run|ריצה קלה
 Push day|יום דחיפה
 Seat height 4, slow on the way down|גובה מושב 4, לאט בדרך למטה
 Legs with Priya|יום רגליים עם Priya
+Minimize exercise|מזעור התרגיל
+Show exercise|הצגת התרגיל
+Remove exercise|הסרת התרגיל
 Add interval|הוספת אינטרוול
 How to do it|איך עושים
 kg and km|ק״ג וק״מ
