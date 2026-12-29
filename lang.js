@@ -652,6 +652,8 @@ Thursday|torsdag
 Friday|fredag
 Saturday|lørdag
 Add interval|Legg til intervall
+kg and km|kg og km
+lb and miles|lb og engelske mil
 15 seconds less|15 sekunder mindre
 15 seconds more|15 sekunder mer
 Custom bar weight|Vekt på egen stang
@@ -752,6 +754,7 @@ Laid pull 2|Laid trekk 2
 Arnold chest, back, legs|Arnold bryst, rygg, bein
 Arnold shoulders, arms|Arnold skuldre, armer`.split('\n')) { const [en, no] = l.split('|'); if (!DICT.has(en)) DICT.set(en, no); }
 const RULES = [
+  [/^(.+), (\d+) days$/, '$1, $2 dager'],
   [/^(.+?) (\d+x\d+.*)$/, '$1 $2'],
   [/^(.+) \(rest (\d+) to (\d+) s\)$/, '$1 (pause $2 til $3 s)'], [/^(.+) \(rest (\d+) s\)$/, '$1 (pause $2 s)'], [/^(Minutes|Distance|Rest), interval (\d+)$/, '$1, intervall $2'],
   [/^Search (\d+) exercises$/, 'Søk i $1 øvelser'], [/^(.+) over time, best (.+)$/, '$1 over tid, beste $2'], [/^did (.+)$/, 'gjorde $1'], [/^Set (\d+)$/, 'Sett $1'],

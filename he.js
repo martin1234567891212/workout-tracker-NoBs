@@ -457,6 +457,8 @@ Thu|ה׳
 Fri|ו׳
 Sat|ש׳
 Add interval|הוספת אינטרוול
+kg and km|ק״ג וק״מ
+lb and miles|פאונד ומיילים
 15 seconds less|פחות 15 שניות
 15 seconds more|עוד 15 שניות
 Custom bar weight|משקל מוט אחר
@@ -741,6 +743,7 @@ ATTR.Back = 'חזרה';
 Object.assign(NOUN, { day: ['יום', 'ימים'], week: ['שבוע', 'שבועות'], set: ['סט', 'סטים'], exercise: ['תרגיל', 'תרגילים'], line: ['שורה', 'שורות'], 'logged exercise': ['תרגיל מתועד', 'תרגילים מתועדים'], interval: ['אינטרוול', 'אינטרוולים'] });
 // sentences with something filled in, looked up by the Norwegian version of the same sentence
 const by = new Map(pairs(`$1 $2|$1 $2
+$1, $2 dager|$1, $2 ימים
 $1 (pause $2 til $3 s)|$1 (מנוחה $2 עד $3 ש׳)
 $1 (pause $2 s)|$1 (מנוחה $2 ש׳)
 $1, intervall $2|$1, אינטרוול $2
