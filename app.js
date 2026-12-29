@@ -554,7 +554,7 @@ const act = {
   },
   rSets(b) { const x = R.items[b.dataset.i]; x.sets = Math.min(20, Math.max(1, (x.sets || 1) + +b.dataset.n)); render(); },
   dropSet(b) { const x = it(b); if (x.sets.length > 1) act.delSet({ dataset: { i: b.dataset.i, j: x.sets.length - 1 } }); },
-  tuck() { ui.tucked = true; dock(); }, untuck() { ui.tucked = false; dock(); },
+  tuck() { slideAway(); }, untuck() { slideBack(); },
   addSet(b) { const x = it(b), l = x.sets.at(-1); if (x.sets.length >= 50) return toast('50 sets is the limit.'); x.sets.push({ done: false, ...(l && !l.done && !l.warm && l.w != null && { w: l.w }) }); save(); render(); },
   usePrev(b) { const x = it(b), s = x.sets[b.dataset.j], p = hint(x, +b.dataset.j).prev; if (!p || s.done) return; if (x.t === 'lift' || p.w) s.w = p.w || 0; s.r = p.r; save(); render(); },
   nudge(b) {
@@ -730,9 +730,35 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.matches('.set input')) return; e.preventDefault(); const r = e.target.closest('.set'), L = [...r.querySelectorAll('input')], n = L[L.indexOf(e.target) + 1]; if (n) n.focus(); else r.querySelector('.tick').click(); });
-let swipe = null, swiped = 0;
-document.addEventListener('pointerdown', e => { swipe = e.target.closest('.rest, .mini') ? { x: e.clientX, y: e.clientY } : null; });
-document.addEventListener('pointerup', e => { if (swipe && e.clientX - swipe.x > 60 && Math.abs(e.clientY - swipe.y) < 50) { swiped = Date.now(); act.tuck(); } swipe = null; });
+let swipe = null, swiped = 0, sliding = false;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const slide = (el, frames, ms, easing = 'cubic-bezier(.22,1,.36,1)') => el && !calm() ? el.animate(frames, { duration: ms, easing, fill: 'backwards' }).finished.catch(() => { }) : Promise.resolve();
+const bars = () => [...document.querySelectorAll('#dock .rest, #dock .mini')];
+async function slideAway() {
+  if (sliding || ui.tucked) return; sliding = true;
+  await Promise.all(bars().map(el => slide(el, [{ transform: el.style.transform || 'translateX(0)', opacity: el.style.opacity || 1 }, { transform: 'translateX(105%)', opacity: .4 }], 220, 'cubic-bezier(.4,0,1,1)')));
+  ui.tucked = true; dock(); sliding = false;
+  slide($('handle'), [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], 260);
+}
+async function slideBack() {
+  if (sliding || !ui.tucked) return; sliding = true;
+  await slide($('handle'), [{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], 140, 'ease-in');
+  ui.tucked = false; dock(); sliding = false;
+  for (const el of bars()) slide(el, [{ transform: 'translateX(105%)', opacity: .4 }, { transform: 'translateX(0)', opacity: 1 }], 320);
+}
+document.addEventListener('pointerdown', e => { const el = e.target.closest('.rest, .mini'); swipe = el ? { x: e.clientX, y: e.clientY, el } : null; });
+document.addEventListener('pointermove', e => { // the bar follows the finger
+  if (!swipe) return; const dx = e.clientX - swipe.x; if (!swipe.drag && (dx < 8 || Math.abs(e.clientY - swipe.y) > dx)) return;
+  swipe.drag = true; swipe.el.style.transform = `translateX(${Math.max(0, dx)}px)`; swipe.el.style.opacity = Math.max(.4, 1 - Math.max(0, dx) / 500);
+});
+const endSwipe = e => {
+  if (!swipe) return; const { el, x, y, drag } = swipe, dx = e.clientX - x; swipe = null; if (!drag) return;
+  swiped = Date.now();
+  if (e.type === 'pointerup' && dx > 60 && Math.abs(e.clientY - y) < 80) return slideAway();
+  const from = el.style.transform; el.style.transform = el.style.opacity = ''; slide(el, [{ transform: from }, { transform: 'translateX(0)' }], 250);
+};
+document.addEventListener('pointerup', endSwipe);
+document.addEventListener('pointercancel', endSwipe);
 document.addEventListener('click', e => { if (Date.now() - swiped < 300) { e.stopPropagation(); e.preventDefault(); } }, true);
 addEventListener('resize', () => { if (db && ui.v === 'exercise') drawChart(); });
 addEventListener('online', () => { if (acct()) { if (me) later(300); else connect(); } });
