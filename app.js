@@ -50,7 +50,7 @@ let shown = '';
 function enter() { // a short fade when you go somewhere new, never when the same screen just redraws
   const key = ui.v + '|' + (ui.arg ?? '') + '|' + (ui.v === 'progress' ? ui.seg : '');
   if (key === shown) return; const first = !shown; shown = key;
-  if (!first && !matchMedia('(prefers-reduced-motion: reduce)').matches) $('view').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' });
+  if (!first && !matchMedia('(prefers-reduced-motion: reduce)').matches) $('view').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 120, easing: 'ease-out' });
 }
 function dock() {
   const s = db.session, inS = ui.v === 'session', tabs = [['today', 'Today'], ['routines', 'Routines'], ['progress', 'Progress'], ['friends', 'Friends']];
@@ -742,15 +742,15 @@ const slide = (el, frames, ms, easing = 'cubic-bezier(.22,1,.36,1)') => el && !c
 const bars = () => [...document.querySelectorAll('#dock .rest, #dock .mini')];
 async function slideAway() {
   if (sliding || ui.tucked) return; sliding = true;
-  await Promise.all(bars().map(el => slide(el, [{ transform: el.style.transform || 'translateX(0)', opacity: el.style.opacity || 1 }, { transform: 'translateX(105%)', opacity: .4 }], 220, 'cubic-bezier(.4,0,1,1)')));
+  await Promise.all(bars().map(el => slide(el, [{ transform: el.style.transform || 'translateX(0)', opacity: el.style.opacity || 1 }, { transform: 'translateX(105%)', opacity: .4 }], 150, 'cubic-bezier(.4,0,1,1)')));
   ui.tucked = true; dock(); sliding = false;
-  slide($('handle'), [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], 260);
+  slide($('handle'), [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], 170);
 }
 async function slideBack() {
   if (sliding || !ui.tucked) return; sliding = true;
-  await slide($('handle'), [{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], 140, 'ease-in');
+  await slide($('handle'), [{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], 90, 'ease-in');
   ui.tucked = false; dock(); sliding = false;
-  for (const el of bars()) slide(el, [{ transform: 'translateX(105%)', opacity: .4 }, { transform: 'translateX(0)', opacity: 1 }], 320);
+  for (const el of bars()) slide(el, [{ transform: 'translateX(105%)', opacity: .4 }, { transform: 'translateX(0)', opacity: 1 }], 200);
 }
 document.addEventListener('pointerdown', e => { const el = e.target.closest('.rest, .mini'); swipe = el ? { x: e.clientX, y: e.clientY, el } : null; });
 document.addEventListener('pointermove', e => { // the bar follows the finger
@@ -761,7 +761,7 @@ const endSwipe = e => {
   if (!swipe) return; const { el, x, y, drag } = swipe, dx = e.clientX - x; swipe = null; if (!drag) return;
   swiped = Date.now();
   if (e.type === 'pointerup' && dx > 60 && Math.abs(e.clientY - y) < 80) return slideAway();
-  const from = el.style.transform; el.style.transform = el.style.opacity = ''; slide(el, [{ transform: from }, { transform: 'translateX(0)' }], 250);
+  const from = el.style.transform; el.style.transform = el.style.opacity = ''; slide(el, [{ transform: from }, { transform: 'translateX(0)' }], 160);
 };
 document.addEventListener('pointerup', endSwipe);
 document.addEventListener('pointercancel', endSwipe);
