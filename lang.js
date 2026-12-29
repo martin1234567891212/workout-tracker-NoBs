@@ -430,7 +430,7 @@ Account|Konto
 One day|Én dag
 Start the rest timer after each set|Start pausetimer etter hvert sett
 Sound when rest ends|Lyd når pausen er over
-Only while NoBS is open on screen|Bare når NoBS er åpen på skjermen
+Only while Spotter is open on screen|Bare når Spotter er åpen på skjermen
 Vibrate|Vibrasjon
 Android only|Bare Android
 Keep the screen on|Hold skjermen på
@@ -460,7 +460,7 @@ Works with no signal|Virker uten dekning
 Use without an account|Bruk uten konto
 Look around with sample data|Se deg rundt med eksempeldata
 Invite code|Invitasjonskode
-You need a code from someone already on NoBS. No code? Go back and use it without an account.|Du trenger en kode fra noen som allerede bruker NoBS. Ingen kode? Gå tilbake og bruk appen uten konto.
+You need a code from someone already on Spotter. No code? Go back and use it without an account.|Du trenger en kode fra noen som allerede bruker Spotter. Ingen kode? Gå tilbake og bruk appen uten konto.
 Email|E-post
 We’ll email you a link to choose a new one.|Vi sender deg en lenke på e-post så du kan velge et nytt.
 Password|Passord
@@ -478,7 +478,7 @@ Set up your training|Sett opp treningen
 How many days a week?|Hvor mange dager i uka?
 Units|Enheter
 Start with a programme|Start med et program
-Start using NoBS|Begynn å bruke NoBS
+Start using Spotter|Begynn å bruke Spotter
 I’ll build my own|Jeg lager min egen
 Start with an empty list|Start med tom liste
 Start an empty workout|Start en tom økt
@@ -588,7 +588,7 @@ Exercises updated|Øvelsene er oppdatert
 Enter the bar’s weight.|Skriv inn vekten på stanga.
 Sharing on|Deling på
 Sharing off|Deling av
-That file isn’t a NoBS backup.|Den filen er ikke en NoBS-sikkerhetskopi.
+That file isn’t a Spotter backup.|Den filen er ikke en Spotter-sikkerhetskopi.
 No workouts found in that file.|Fant ingen økter i filen.
 You already have everything in that backup.|Du har allerede alt i den sikkerhetskopien.
 Restore this backup?|Gjenopprette denne kopien?

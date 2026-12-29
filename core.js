@@ -1,5 +1,5 @@
 'use strict';
-/* NoBS gym tracker: data, records, account and sync. The screens are in app.js.
+/* Spotter gym tracker: data, records, account and sync. The screens are in app.js.
    Everything is saved on the phone first, then synced to Supabase when there is a connection.
    Weights are stored in kg and distances in km; units are only a display choice.
    One database row = one exercise in one workout. Rows of the same workout share data.wid. */

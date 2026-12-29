@@ -1,4 +1,4 @@
-# NoBS gym tracker
+# Spotter gym tracker
 
 No build step. These files are the whole app.
 

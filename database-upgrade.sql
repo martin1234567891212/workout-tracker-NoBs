@@ -1,4 +1,4 @@
--- NoBS database add-on. Optional: the app works without it.
+-- Spotter database add-on. Optional: the app works without it.
 -- Run once in Supabase: SQL Editor > New query > paste > Run. It is safe to run twice.
 -- It switches on account deletion, blocking and reporting, and refuses impossible workouts.
 -- Nothing already saved is changed or removed when you run it.

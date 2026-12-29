@@ -229,7 +229,7 @@ Account|חשבון
 One day|יום אחד
 Start the rest timer after each set|הפעלת טיימר מנוחה אחרי כל סט
 Sound when rest ends|צליל בסוף המנוחה
-Only while NoBS is open on screen|רק כש-NoBS פתוח על המסך
+Only while Spotter is open on screen|רק כש-Spotter פתוח על המסך
 Vibrate|רטט
 Android only|רק באנדרואיד
 Keep the screen on|להשאיר את המסך דלוק
@@ -259,7 +259,7 @@ Works with no signal|עובד גם בלי קליטה
 Use without an account|שימוש בלי חשבון
 Look around with sample data|הצצה עם נתוני דוגמה
 Invite code|קוד הזמנה
-You need a code from someone already on NoBS. No code? Go back and use it without an account.|צריך קוד ממישהו שכבר ב-NoBS. אין קוד? חזרו והשתמשו בלי חשבון.
+You need a code from someone already on Spotter. No code? Go back and use it without an account.|צריך קוד ממישהו שכבר ב-Spotter. אין קוד? חזרו והשתמשו בלי חשבון.
 Email|אימייל
 We’ll email you a link to choose a new one.|נשלח אליכם קישור לבחירת סיסמה חדשה.
 Password|סיסמה
@@ -277,7 +277,7 @@ Set up your training|הגדרת האימונים
 How many days a week?|כמה ימים בשבוע?
 Units|יחידות
 Start with a programme|להתחיל עם תוכנית מוכנה
-Start using NoBS|להתחיל להשתמש ב-NoBS
+Start using Spotter|להתחיל להשתמש ב-Spotter
 I’ll build my own|אבנה בעצמי
 Start with an empty list|להתחיל עם רשימה ריקה
 Start an empty workout|התחלת אימון ריק
@@ -386,7 +386,7 @@ Exercises updated|התרגילים עודכנו
 Enter the bar’s weight.|הזינו את משקל המוט.
 Sharing on|השיתוף פעיל
 Sharing off|השיתוף כבוי
-That file isn’t a NoBS backup.|הקובץ אינו גיבוי של NoBS.
+That file isn’t a Spotter backup.|הקובץ אינו גיבוי של Spotter.
 No workouts found in that file.|לא נמצאו אימונים בקובץ.
 You already have everything in that backup.|כל מה שבגיבוי כבר קיים.
 Restore this backup?|לשחזר את הגיבוי?
