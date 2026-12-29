@@ -6,7 +6,7 @@ const ui = { v: 'today', arg: null, seg: 'over', metric: 0, mon: today().slice(0
 const ICONS = {
   today: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', routines: '<path d="M8 6h12M8 12h12M8 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>', progress: '<path d="M5 20V11M12 20V4M19 20v-7"/>',
   friends: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 010 6.5M18 14.500c2.300.700 3.700 2.600 3.700 5.500"/>',
-  gear: '<path d="M10.3 3h3.4l.5 2.4 1.7.7 2.1-1.3 2.4 2.4-1.3 2.1.7 1.7 2.4.5v3.4l-2.4.5-.7 1.7 1.3 2.1-2.4 2.4-2.1-1.3-1.7.7-.5 2.4h-3.4l-.5-2.4-1.7-.7-2.1 1.3L3.600 17.100l1.3-2.1-.7-1.7-2.4-.5v-3.4l2.4-.5.7-1.7-1.3-2.1L6 2.700l2.1 1.3 1.7-.7z" transform="translate(.5 .7) scale(.95)"/><circle cx="12" cy="12" r="3"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', down: '<path d="M5 9l7 7 7-7"/>', up: '<path d="M5 15l7-7 7 7"/>',
+  gear: '<path d="M10.08 4.85 L10.44 2.12 L13.56 2.12 L13.92 4.85 L15.70 5.59 L17.88 3.91 L20.09 6.12 L18.41 8.30 L19.15 10.08 L21.88 10.44 L21.88 13.56 L19.15 13.92 L18.41 15.70 L20.09 17.88 L17.88 20.09 L15.70 18.41 L13.92 19.15 L13.56 21.88 L10.44 21.88 L10.08 19.15 L8.30 18.41 L6.12 20.09 L3.91 17.88 L5.59 15.70 L4.85 13.92 L2.12 13.56 L2.12 10.44 L4.85 10.08 L5.59 8.30 L3.91 6.12 L6.12 3.91 L8.30 5.59z"/><circle cx="12" cy="12" r="3.2"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', down: '<path d="M5 9l7 7 7-7"/>', up: '<path d="M5 15l7-7 7 7"/>',
   more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>', tick: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>'
 };
 const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -48,7 +48,8 @@ function render() {
 }
 function dock() {
   const s = db.session, inS = ui.v === 'session', tabs = [['today', 'Today'], ['routines', 'Routines'], ['progress', 'Progress'], ['friends', 'Friends']];
-  $('dock').innerHTML = '<div id="rest"></div>'
+  $('dock').classList.toggle('tucked', !!ui.tucked);
+  $('dock').innerHTML = '<div id="rest"></div><button id="handle" data-a="untuck" aria-label="Show the timer" hidden></button>'
     + (s && !inS ? `<button class="mini" data-a="resume"><span class="grow ell b">${esc(s.name || 'Workout')}</span><span id="miniclock"></span><span class="b">Resume</span></button>` : '')
     + (inS ? '' : `<nav aria-label="Main">${tabs.map(([k, n]) => `<button data-a="tab" data-v="${k}" class="${ui.v === k ? 'on' : ''}" ${ui.v === k ? 'aria-current="page"' : ''}>${svg(k)}${n}</button>`).join('')}</nav>`);
   clockTick();
@@ -102,6 +103,7 @@ VIEWS.today = () => {
   }).join('');
   return `<div class="top"><div><h2>${h < 6 || h >= 22 ? 'Night' : h < 12 ? 'Morning' : h < 18 ? 'Afternoon' : 'Evening'}${db.name ? ', ' + esc(db.name) : ''}</h2><p class="sm mut" id="syncline">${esc(syncText())}</p></div>${gear}</div>
   <div class="hero">${hero}</div>
+  ${(FR.shared || []).length ? `<section><h2>Shared workouts</h2><div class="list">${FR.shared.map(sharedRow).join('')}</div></section>` : ''}
   ${plans.length ? `<section><h2>Training together</h2><div class="list">${plans.slice(0, 6).map(planRow).join('')}</div></section>` : ''}
   <section><h2>${n >= g ? 'Weekly goal hit' : `${n} of ${g} this week`}</h2><div class="days">${week}</div><p class="sm mut" style="margin-top:12px">${st ? `${plural(st, 'week')} in a row at your goal.` : 'Hit your goal this week to start a streak.'}</p></section>
   <section><div class="row sp"><h2>Recent workouts</h2>${list.length ? '<button class="link" data-a="allhist">See all</button>' : ''}</div>${list.length ? `<div class="list">${list.map(wRow).join('')}</div>` : '<p class="mut" style="margin-top:8px">Your finished workouts show up here.</p>'}</section>`;
@@ -216,10 +218,11 @@ function clockTick() {
   if (!db) return;
   const s = db.session, el = s ? mmss((Date.now() - s.start) / 1000) : '', c = $('clock'), m = $('miniclock'), r = $('rest');
   if (c) c.textContent = el; if (m) m.textContent = el; if (!r) return;
+  const h = $('handle'); if (h) { h.hidden = !(ui.tucked && s && (db.rest || ui.v !== 'session')); if (!h.hidden) h.textContent = '‹ ' + (db.rest ? mmss(Math.max(0, Math.ceil((db.rest.end - Date.now()) / 1000))) : el); }
   if (!db.rest || !s) { if (r.firstChild) r.innerHTML = ''; return; }
   const ms = db.rest.end - Date.now(), left = Math.ceil(ms / 1000);
   if (left <= 0) { db.rest = null; save(); r.innerHTML = ''; if (ms > -5000) { beep(); buzz([200, 100, 200]); toast('Rest over. Next set.'); } return; }
-  if (!r.firstChild) r.innerHTML = '<div class="rest"><i></i><button data-a="rest" data-n="-15" aria-label="15 seconds less">−15</button><b role="timer" aria-label="Rest time left"></b><button data-a="rest" data-n="15" aria-label="15 seconds more">+15</button><button data-a="rest" data-n="0">Skip</button></div>';
+  if (!r.firstChild) r.innerHTML = '<div class="rest"><i></i><button data-a="rest" data-n="-15" aria-label="15 seconds less">−15</button><b role="timer" aria-label="Rest time left"></b><button data-a="rest" data-n="15" aria-label="15 seconds more">+15</button><button data-a="rest" data-n="0">Skip</button><button data-a="tuck" aria-label="Hide the timer">›</button></div>';
   r.querySelector('b').textContent = mmss(left); r.querySelector('i').style.width = Math.max(0, Math.min(100, ms / (db.rest.total * 10))) + '%';
 }
 setInterval(clockTick, 250);
@@ -339,8 +342,8 @@ function addProg(p) {
 }
 
 /* ---------- progress ---------- */
-VIEWS.progress = () => `<div class="top"><h1>Progress</h1>${gear}</div><div class="pad">${segs('seg', [['over', 'Overview'], ['ex', 'Exercises'], ['hist', 'History']], ui.seg)}</div>`
-  + (!idx().list.length ? '<section><h2>Nothing to show yet</h2><p class="mut">Finish one workout and your calendar, records and charts start here.</p><button class="btn go full" style="margin:14px 0" data-a="choose">Start a workout</button><button class="btn line full" data-a="pastW">Add a past workout</button></section>' : ui.seg === 'over' ? over() : ui.seg === 'ex' ? exList() : histList());
+VIEWS.progress = () => `<div class="top"><h1>Progress</h1>${gear}</div><div class="pad">${segs('seg', [['over', 'Overview'], ['ex', 'Exercises'], ['hist', 'History'], ['pr', 'PR']], ui.seg)}</div>`
+  + (!idx().list.length ? '<section><h2>Nothing to show yet</h2><p class="mut">Finish one workout and your calendar, records and charts start here.</p><button class="btn go full" style="margin:14px 0" data-a="choose">Start a workout</button><button class="btn line full" data-a="pastW">Add a past workout</button></section>' : ui.seg === 'over' ? over() : ui.seg === 'ex' ? exList() : ui.seg === 'pr' ? prList() : histList());
 function over() {
   const [y, m] = ui.mon.split('-').map(Number), first = ui.mon + '-01', D = idx().days, t = today(), g = P().goal;
   let cal = [1, 2, 3, 4, 5, 6, 0].map(d => `<span class="h">${DOW[d].slice(0, 3)}</span>`).join('') + '<span></span>'.repeat((dt(first).getDay() + 6) % 7);
@@ -354,7 +357,18 @@ function over() {
   <section><h2>Latest records</h2>${rec.length ? `<div class="list">${rec.map(({ r, w }) => `<button data-a="exInfo" data-e="${esc(r.data.ex)}"><span class="grow"><span class="b">${esc(nm(r.data.ex))}</span><br><span class="sm mut">${nice(w.day)}</span></span><span class="pr">${esc(prText(r.data.pr))}</span></button>`).join('')}</div>` : '<p class="mut">Beat a previous best and it’s listed here.</p>'}</section>`;
 }
 function bestText(e, type) { const b = best(e); return type === 'lift' ? showW(b.w) + ' ' + wu() : type === 'cardio' ? showD(b.dist) + ' ' + du() : type === 'class' ? rnd(b.min) + ' min' : b.w ? '+' + showW(b.w) + ' ' + wu() : b.r + (timed(e) ? ' s' : ' reps'); }
-const exList = () => `<section><div class="list">${Object.entries(idx().ex).sort((a, b) => b[1].at(-1).day.localeCompare(a[1].at(-1).day) || b[1].length - a[1].length).map(([e, h]) => `<button data-a="exInfo" data-e="${esc(e)}"><span class="grow"><span class="b">${esc(nm(e))}</span><br><span class="sm mut">Logged ${plural(h.length, 'time')}, last ${niceLow(h.at(-1).day)}</span></span><span class="b">${bestText(e, h.at(-1).data.type)}</span></button>`).join('')}</div></section>`;
+const lastText = d => d.type === 'lift' ? desc(d).replace(new RegExp(' ' + wu() + '$'), '') : desc(d);
+const shortBest = (e, type) => type === 'lift' ? showW(best(e).w) : bestText(e, type);
+const exRows = () => Object.entries(idx().ex).sort((a, b) => b[1].at(-1).day.localeCompare(a[1].at(-1).day) || b[1].length - a[1].length);
+const exList = () => `<section><p class="sm mut" style="margin-bottom:8px">Weights in ${wu()}.</p><div class="list">${exRows().map(([e, h]) => `<button data-a="exInfo" data-e="${esc(e)}"><span class="grow"><span class="b">${esc(nm(e))}</span><br><span class="sm mut">${nice(h.at(-1).day)}: ${esc(lastText(h.at(-1).data))}</span></span><span class="sm b">${shortBest(e, h.at(-1).data.type)}</span></button>`).join('')}</div></section>`;
+function prList() {
+  const rows = exRows().filter(([, h]) => ['lift', 'body'].includes(h.at(-1).data.type)).map(([e, h]) => {
+    const b = best(e), type = h.at(-1).data.type, weighted = b.w > 0, val = s => weighted ? +s.w || 0 : +s.r;
+    let top = null; for (const r of h) for (const s of work(r.data)) if (!top || val(s) > val(top.s) || (val(s) === val(top.s) && +s.r > +top.s.r)) top = { s, day: r.day };
+    return top && { e, type, day: top.day, main: weighted ? (type === 'body' ? '+' : '') + showW(top.s.w) : top.s.r + (timed(e) ? ' s' : ''), sub: weighted ? '× ' + top.s.r : timed(e) ? '' : 'reps' };
+  }).filter(Boolean).sort((a, b) => a.e.localeCompare(b.e));
+  return `<section><p class="sm mut" style="margin-bottom:8px">Your best ever. Weights in ${wu()}.</p>${rows.length ? `<div class="list">${rows.map(r => `<button data-a="exInfo" data-e="${esc(r.e)}"><span class="grow"><span class="b">${esc(nm(r.e))}</span><br><span class="sm mut">${nice(r.day)}</span></span><span><span class="b">${r.main}</span> <span class="sm mut">${r.sub}</span></span></button>`).join('')}</div>` : '<p class="mut">Log a lift and your best shows up here.</p>'}</section>`;
+}
 function histList() {
   const L = idx().list, months = new Map(); for (const w of L.slice(0, ui.more)) { const k = w.day.slice(0, 7); if (!months.has(k)) months.set(k, []); months.get(k).push(w); }
   return `<section>${[...months].map(([k, ws]) => `<h3 style="margin:20px 0 8px">${dt(k + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h3><div class="list">${ws.map(wRow).join('')}</div>`).join('')}${L.length > ui.more ? '<button class="btn full" style="margin-top:14px" data-a="more">Show older workouts</button>' : ''}<button class="btn line full" style="margin-top:14px" data-a="pastW">Add a past workout</button></section>`;
@@ -375,7 +389,7 @@ VIEWS.exercise = () => {
   if (type === 'class') rec.push([rnd(b.min) + ' min', 'longest']);
   rec.push([h.length, h.length === 1 ? 'time logged' : 'times logged']);
   return `<div class="top">${ico('back', 'back', 'Back')}${x?.mine ? `<button class="btn s" data-a="editEx" data-e="${esc(e)}">Edit</button>` : ''}</div><div class="pad"><h1>${esc(nm(e))}</h1><p class="mut" style="margin-top:6px">${x ? exSub(x) : 'No longer in your list'}</p></div>`
-    + (!h.length ? '<section><p>Log this once and your chart starts here.</p></section>' : `<section>${METRICS[type].length > 1 ? segs('metric', METRICS[type].map((q, i) => [i, q[0]]), METRICS[type].indexOf(mt), 'i') : ''}<svg class="chart" id="chart" role="img" aria-label="${mt[0]} over time, best ${esc(bestText(e, type))}"></svg>${mt[0] === 'Strength' ? '<p class="sm mut">Your estimated one-rep max, from sets of 12 reps or fewer. More reps at the same weight counts as progress.</p>' : ''}</section><section><h2>Records</h2><div class="rec">${rec.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></section>
+    + (!h.length ? '<section><p>Log this once and your chart starts here.</p></section>' : `<section><h2>Last time</h2><p><span class="mut">${nice(h.at(-1).day)}:</span> <span class="b">${esc(desc(h.at(-1).data))}</span></p></section><section>${METRICS[type].length > 1 ? segs('metric', METRICS[type].map((q, i) => [i, q[0]]), METRICS[type].indexOf(mt), 'i') : ''}<svg class="chart" id="chart" role="img" aria-label="${mt[0]} over time, best ${esc(bestText(e, type))}"></svg>${mt[0] === 'Strength' ? '<p class="sm mut">Your estimated one-rep max, from sets of 12 reps or fewer. More reps at the same weight counts as progress.</p>' : ''}</section><section><h2>Records</h2><div class="rec">${rec.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></section>
   <section><h2>Every session</h2><div class="list">${[...h].reverse().slice(0, 60).map(r => `<button data-a="openW" data-i="${esc(keyOf(r))}"><span class="grow"><span class="b">${nice(r.day)}</span><br><span class="mut">${esc(desc(r.data))}</span></span>${r.data.pr ? '<span class="pr">Record</span>' : ''}</button>`).join('')}</div></section>`);
 };
 function drawChart() {
@@ -395,17 +409,33 @@ function drawChart() {
 /* ---------- friends ---------- */
 const noFriends = () => ({ state: 'none', friends: [], inc: [], out: [], act: [], plans: [], names: {} });
 let FR = noFriends(), fT;
+const nextDays = (p, n) => { const out = []; for (let i = 0; i < 60 && out.length < n; i++) { const d = addDays(today(), i); if ((p.days || []).includes(dt(d).getDay())) out.push(d); } return out; };
+const others = p => p.members.filter(u => u !== me).map(who).join(', ');
+const isOut = (p, d, u) => (FR.skips || []).some(k => k.plan === p.id && k.day === d && k.user_id === u);
+function sharedRow(p) { const d = nextDays(p, 14).find(x => !isOut(p, x, me)); return `<button data-a="openShared" data-i="${esc(p.id)}"><span class="grow"><span class="b">${esc(p.name)}</span><br><span class="sm mut">With ${esc(others(p))}. ${d ? 'Next: ' + nice(d) : 'No fixed day'}</span></span>${chev}</button>`; }
+const dayBoxes = () => `<div class="row" style="flex-wrap:wrap;gap:12px">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label class="row" style="gap:6px"><input type="checkbox" class="rep" value="${i}">${DOW[i].slice(0, 3)}</label>`).join('')}</div>`;
+function sharedView(id) {
+  const p = (FR.shared || []).find(x => x.id === id); if (!p) return closeSheet();
+  const at = `data-i="${esc(p.id)}"`;
+  sheet(`<div class="in"><div class="row sp"><h2>${esc(p.name)}</h2>${ico('x', 'close', 'Close')}</div><p class="mut">Shared with ${esc(others(p))}. You can all change it.</p><p>${p.items.map(x => esc(nm(x.ex)) + (x.sets ? ` (${x.sets})` : '')).join(', ')}</p><button class="btn go full" data-a="startShared" ${at}>Start workout</button>
+  <h3>Fixed days (optional)</h3><div class="row" style="flex-wrap:wrap;gap:8px">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button class="btn s ${p.days.includes(i) ? 'go' : ''}" data-a="shDay" data-n="${i}" aria-pressed="${p.days.includes(i)}" ${at}>${DOW[i].slice(0, 3)}</button>`).join('')}</div>
+  ${p.days.length ? `<h3>Coming up</h3><div class="list">${nextDays(p, 6).map(d => `<div><span class="grow"><span class="b">${nice(d)}</span><br><span class="sm mut">${p.members.filter(u => isOut(p, d, u)).map(u => u === me ? 'You can’t come' : esc(who(u)) + ' can’t come').join(', ') || 'Everyone’s in'}</span></span><button class="btn s" data-a="skip" data-d="${d}" ${at}>${isOut(p, d, me) ? 'I’m in' : 'I can’t come'}</button></div>`).join('')}</div>` : ''}
+  <label class="f">Swap the exercises for one of your routines<select data-shr="${esc(p.id)}"><option value="">Keep as it is</option>${routines().map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select></label>
+  <button class="btn line full" data-a="endShared" ${at}>Stop sharing this</button></div>`, true);
+}
+const shareItems = r => r.items.map(x => ({ type: x.t, ex: x.ex, sets: x.sets, reps: x.reps }));
 async function loadFriends() {
   if (db?.sample) { FR = sampleFriends(); return; }
   if (!me || db?.uid !== me) { if (FR.state !== 'ok') FR = noFriends(); return; }
   const mine = db;
   try {
     const [fr, ses] = (await Promise.all([sb.from('friendships').select('a,b,status'), sb.from('sessions').select('*').gte('day', addDays(today(), -1)).order('day')])).map(okd);
-    const other = f => f.a === me ? f.b : f.a, acc = fr.filter(f => f.status === 'accepted').map(other), ids = [...new Set([me, ...fr.map(other), ...ses.flatMap(s => [s.owner, ...(s.invited || [])])])];
+    const [shared_, skips] = (await Promise.all([sb.from('shared_plans').select('*').order('created_at'), sb.from('shared_skips').select('*').gte('day', today())])).map(okd);
+    const other = f => f.a === me ? f.b : f.a, acc = fr.filter(f => f.status === 'accepted').map(other), ids = [...new Set([me, ...fr.map(other), ...ses.flatMap(s => [s.owner, ...(s.invited || [])]), ...shared_.flatMap(p => p.members)])];
     const prof = okd(await sb.from('profiles').select('id,name,stats').in('id', ids));
     const shared = acc.length ? okd(await sb.from('workouts').select('user_id,day,data').in('user_id', acc).gte('day', addDays(today(), -30)).order('day', { ascending: false }).limit(200)) : [];
     if (db !== mine) return;
-    FR = { state: 'ok', names: Object.fromEntries(prof.map(p => [p.id, p.name])), friends: prof.filter(p => acc.includes(p.id)), inc: fr.filter(f => f.status === 'pending' && f.b === me).map(f => f.a), out: fr.filter(f => f.status === 'pending' && f.a === me).map(f => f.b), act: shared, plans: ses };
+    FR = { state: 'ok', names: Object.fromEntries(prof.map(p => [p.id, p.name])), friends: prof.filter(p => acc.includes(p.id)), inc: fr.filter(f => f.status === 'pending' && f.b === me).map(f => f.a), out: fr.filter(f => f.status === 'pending' && f.a === me).map(f => f.b), act: shared, plans: ses, shared: shared_, skips };
   } catch (e) { FR = { ...FR, state: 'err', err: plain(e) }; }
   if (['friends', 'today'].includes(ui.v) && db.ready && !$('sheet').open && !$('fq')?.value) render();
 }
@@ -420,7 +450,7 @@ VIEWS.friends = () => {
   const m = today().slice(0, 7), [, key, unit, why] = BOARDS[ui.board], rows = [{ name: 'You', v: monthStats()[key], me: 1 }, ...FR.friends.map(p => ({ name: p.name, v: p.stats?.month === m ? +p.stats[key] || 0 : 0 }))].sort((a, b) => b.v - a.v), acts = groupAct(FR.act).slice(0, 8), plans = FR.plans.filter(p => p.day >= today());
   return top + (FR.inc.length ? `<section style="margin:4px 0 30px"><h2>Friend requests</h2><div class="list">${FR.inc.map(i => `<div><span class="b grow">${esc(who(i))}</span><button class="btn s" data-a="unfriend" data-i="${esc(i)}">Decline</button><button class="btn go s" data-a="accept" data-i="${esc(i)}">Accept</button></div>`).join('')}</div></section>` : '')
     + `<section style="margin-top:4px"><h2>This month</h2>${segs('board', BOARDS.map((b, i) => [i, b[0]]), ui.board, 'i')}<p class="sm mut" style="margin:10px 0 8px">${why}</p><div class="list">${rows.map(r => `<div style="min-height:48px"><span class="${r.me ? 'b' : ''}">${rows.filter(q => q.v > r.v).length + 1}. ${esc(r.name)}</span><span class="b">${r.v}${unit}</span></div>`).join('')}</div></section>
-  <section><h2>Train together</h2>${plans.length ? `<div class="list" style="margin-bottom:12px">${plans.slice(0, 6).map(planRow).join('')}</div>` : ''}<button class="btn full" data-a="newPlan">Plan a workout with friends</button></section>
+  <section><h2>Train together</h2>${plans.length ? `<div class="list" style="margin-bottom:12px">${plans.slice(0, 6).map(planRow).join('')}</div>` : ''}${(FR.shared || []).length ? `<div class="list" style="margin-bottom:12px">${FR.shared.map(sharedRow).join('')}</div>` : ''}<div class="stack"><button class="btn go full" data-a="newShared">Make a shared workout</button><button class="btn full" data-a="newPlan">Plan a one-off with friends</button></div></section>
   <section><h2>What friends did</h2>${acts.length ? `<div class="list">${acts.map(a => { const ex = [...new Set(a.rows.map(r => nm(r.data.ex)))]; return `<div><span><span class="b">${esc(who(a.u))}</span> did ${esc(a.name || ex.slice(0, 2).join(' and '))}<br><span class="sm mut">${nice(a.day)}${a.name ? '. ' + esc(ex.slice(0, 3).join(', ')) : ', ' + esc(desc(a.rows[0].data))}</span></span></div>`; }).join('')}</div>` : '<p class="mut">You see workouts here from friends who share their history with you.</p>'}</section>
   <section><h2>Your friends</h2>${FR.friends.length ? `<div class="list">${FR.friends.map(p => `<button data-a="person" data-i="${esc(p.id)}"><span class="b">${esc(p.name)}</span>${chev}</button>`).join('')}</div>` : '<p class="mut">No friends added yet. Search for someone by name.</p>'}${FR.out.map(i => `<div class="row sp" style="min-height:56px"><span>${esc(who(i))} <span class="mut sm">hasn’t replied yet</span></span><button class="btn s" data-a="unfriend" data-i="${esc(i)}">Cancel</button></div>`).join('')}</section>
   <section><h2>Find someone</h2><input id="fq" type="search" placeholder="Search by name" aria-label="Search members by name" autocomplete="off"><div id="fr" aria-live="polite" style="margin-top:10px"></div></section>`;
@@ -439,11 +469,11 @@ async function person(id) {
   const n = who(id), nE = esc(n);
   if (db.sample) return sheet(`<div class="in"><h2>${nE}</h2><p>With an account, this shows the workouts ${nE} shares with you and lets you share yours.</p><button class="btn full" data-a="close">Close</button></div>`);
   const [sh, h] = (await Promise.all([sb.from('shares').select('viewer').eq('owner', me).eq('viewer', id), sb.from('workouts').select('user_id,day,data').eq('user_id', id).order('day', { ascending: false }).limit(100)])).map(okd), g = groupAct(h).slice(0, 15);
-  sheet(`<div class="in"><div class="row sp"><h2>${nE}</h2>${ico('x', 'close', 'Close')}</div><label class="row sp"><span><span class="b">Share my history with ${nE}</span><br><span class="sm mut">They can see every workout until you switch this off.</span></span><input type="checkbox" data-share="${esc(id)}" ${sh.length ? 'checked' : ''}></label><h3>Their workouts</h3>${g.length ? `<div class="list">${g.map(a => `<div><span><span class="b">${nice(a.day)}</span>${a.rows.map(r => `<br><span class="sm">${esc(nm(r.data.ex))}: <span class="mut">${esc(desc(r.data))}</span></span>`).join('')}</span></div>`).join('')}</div>` : `<p class="mut">${nE} hasn’t shared any workouts with you.</p>`}<button class="btn line full" data-a="askUnf" data-i="${esc(id)}">Remove friend</button>${feat.blocking ? `<div class="two"><button class="btn line" data-a="block" data-i="${esc(id)}">Block</button><button class="btn line" data-a="report" data-i="${esc(id)}">Report</button></div>` : ''}</div>`);
+  sheet(`<div class="in"><div class="row sp"><h2>${nE}</h2>${ico('x', 'close', 'Close')}</div><label class="row sp"><span><span class="b">Share my history with ${nE}</span><br><span class="sm mut">They can see every workout until you switch this off.</span></span><input type="checkbox" data-share="${esc(id)}" ${sh.length ? 'checked' : ''}></label><button class="btn go full" data-a="newShared" data-i="${esc(id)}">Make a shared workout</button><h3>Their workouts</h3>${g.length ? `<div class="list">${g.map(a => `<div><span><span class="b">${nice(a.day)}</span>${a.rows.map(r => `<br><span class="sm">${esc(nm(r.data.ex))}: <span class="mut">${esc(desc(r.data))}</span></span>`).join('')}</span></div>`).join('')}</div>` : `<p class="mut">${nE} hasn’t shared any workouts with you.</p>`}<button class="btn line full" data-a="askUnf" data-i="${esc(id)}">Remove friend</button>${feat.blocking ? `<div class="two"><button class="btn line" data-a="block" data-i="${esc(id)}">Block</button><button class="btn line" data-a="report" data-i="${esc(id)}">Report</button></div>` : ''}</div>`);
 }
 function planView(p) {
   const mine = idx().list.some(w => w.rows.some(r => r.data.session === p.id)), done = p.done || [];
-  sheet(`<div class="in"><div class="row sp"><h2>${esc(p.title)}</h2>${ico('x', 'close', 'Close')}</div><p class="mut">${nice(p.day)}</p><div class="list">${[p.owner, ...(p.invited || [])].map(u => `<div style="min-height:48px"><span>${esc(who(u))}</span><span class="${done.includes(u) ? 'b' : 'mut'}">${done.includes(u) ? 'Done' : (p.declined || []).includes(u) ? 'Can’t come' : u === me && mine ? 'Partly done' : 'Not yet'}</span></div>`).join('')}</div><p>${(p.items || []).map(x => esc(nm(x.ex))).join(', ')}</p>${p.day <= today() ? `<button class="btn go full" data-a="startPlan" data-i="${esc(p.id)}">Start workout</button>` : '<p class="note">You can start this on the day.</p>'}${(p.invited || []).includes(me) ? `<button class="btn line full" data-a="coming" data-i="${esc(p.id)}">${(p.declined || []).includes(me) ? 'I’m coming after all' : 'I can’t come'}</button>` : ''}${p.owner === me ? `<button class="btn line full" data-a="delPlan" data-i="${esc(p.id)}">Delete ${p.series ? 'this day' : 'plan'}</button>` : ''}${p.owner === me && p.series ? `<button class="btn line full" data-a="delSeries" data-i="${esc(p.series)}">Delete all repeats</button>` : ''}</div>`);
+  sheet(`<div class="in"><div class="row sp"><h2>${esc(p.title)}</h2>${ico('x', 'close', 'Close')}</div><p class="mut">${nice(p.day)}</p><div class="list">${[p.owner, ...(p.invited || [])].map(u => `<div style="min-height:48px"><span>${esc(who(u))}</span><span class="${done.includes(u) ? 'b' : 'mut'}">${done.includes(u) ? 'Done' : (p.declined || []).includes(u) ? 'Can’t come' : u === me && mine ? 'Partly done' : 'Not yet'}</span></div>`).join('')}</div><p>${(p.items || []).map(x => esc(nm(x.ex))).join(', ')}</p>${p.day <= today() ? `<button class="btn go full" data-a="startPlan" data-i="${esc(p.id)}">Start workout</button>` : '<p class="note">You can start this on the day.</p>'}${[p.owner, ...(p.invited || [])].includes(me) ? `<button class="btn line full" data-a="coming" data-i="${esc(p.id)}">${(p.declined || []).includes(me) ? 'I’m coming after all' : 'I can’t come'}</button>` : ''}${p.owner === me ? `<button class="btn line full" data-a="delPlan" data-i="${esc(p.id)}">Delete ${p.series ? 'this day' : 'plan'}</button>` : ''}${p.owner === me && p.series ? `<button class="btn line full" data-a="delSeries" data-i="${esc(p.series)}">Delete all repeats</button>` : ''}</div>`);
 }
 
 /* ---------- settings ---------- */
@@ -524,6 +554,7 @@ const act = {
   },
   rSets(b) { const x = R.items[b.dataset.i]; x.sets = Math.min(20, Math.max(1, (x.sets || 1) + +b.dataset.n)); render(); },
   dropSet(b) { const x = it(b); if (x.sets.length > 1) act.delSet({ dataset: { i: b.dataset.i, j: x.sets.length - 1 } }); },
+  tuck() { ui.tucked = true; dock(); }, untuck() { ui.tucked = false; dock(); },
   addSet(b) { const x = it(b), l = x.sets.at(-1); if (x.sets.length >= 50) return toast('50 sets is the limit.'); x.sets.push({ done: false, ...(l && !l.done && !l.warm && l.w != null && { w: l.w }) }); save(); render(); },
   usePrev(b) { const x = it(b), s = x.sets[b.dataset.j], p = hint(x, +b.dataset.j).prev; if (!p || s.done) return; if (x.t === 'lift' || p.w) s.w = p.w || 0; s.r = p.r; save(); render(); },
   nudge(b) {
@@ -611,14 +642,25 @@ const act = {
   async sendRpt(b) { const t = $('rpt').value.trim(); if (!t) return toast('Say what happened.'); okd(await sb.from('reports').insert({ about: b.dataset.i, reason: t })); closeSheet(); toast('Report sent'); },
   newPlan() {
     if (db.sample) return toast('Planning works once you have an account.'); if (!FR.friends.length) return toast('Add a friend first.'); if (!routines().length) return toast('Make a routine first, then plan it with friends.');
-    sheet(`<div class="in"><h2>Plan a workout with friends</h2><label class="f">Day<input id="pday" type="date" min="${today()}" value="${addDays(today(), 1)}"></label><label class="f">Routine<select id="prt">${routines().map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select></label><h3>Repeat on</h3><div class="row" style="flex-wrap:wrap;gap:12px">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label class="row" style="gap:6px"><input type="checkbox" class="rep" value="${i}">${DOW[i].slice(0, 3)}</label>`).join('')}</div><label class="f">For how long<select id="pweeks">${[1, 2, 4, 8, 12].map(n => `<option value="${n}">${plural(n, 'week')}</option>`).join('')}</select></label><p class="sm mut">Leave the days unticked to use the day you picked.</p><h3>Who’s coming?</h3>${FR.friends.map(f => `<label class="row sp"><span>${esc(f.name)}</span><input type="checkbox" class="inv" value="${esc(f.id)}"></label>`).join('')}<button class="btn go full" data-a="savePlan">Save plan</button><button class="btn full" data-a="close">Cancel</button></div>`);
+    sheet(`<div class="in"><h2>Plan a workout with friends</h2><label class="f">Day<input id="pday" type="date" min="${today()}" value="${addDays(today(), 1)}"></label><label class="f">Routine<select id="prt">${routines().map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select></label><h3>Repeat on</h3><div class="row" style="flex-wrap:wrap;gap:12px">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label class="row" style="gap:6px"><input type="checkbox" class="rep" value="${i}">${DOW[i].slice(0, 3)}</label>`).join('')}</div><label class="f">For how long<select id="pweeks">${[1, 2, 4, 8, 12].map(n => `<option value="${n}">${plural(n, 'week')}</option>`).join('')}<option value="0">Until we stop</option></select></label><p class="sm mut">Leave the days unticked to use the day you picked.</p><h3>Who’s coming?</h3>${FR.friends.map(f => `<label class="row sp"><span>${esc(f.name)}</span><input type="checkbox" class="inv" value="${esc(f.id)}"></label>`).join('')}<button class="btn go full" data-a="savePlan">Save plan</button><button class="btn full" data-a="close">Cancel</button></div>`);
   },
   async savePlan() { const r = routine($('prt').value), day = $('pday').value, inv = [...document.querySelectorAll('.inv:checked')].map(x => x.value); if (!day || day < today()) return toast('Pick today or later.'); if (!inv.length) return toast('Choose at least one friend.'); const ticked = [...document.querySelectorAll('.rep:checked')].map(x => +x.value), weeks = +$('pweeks').value, wanted = ticked.length ? ticked : [dt(day).getDay()], dates = [];
     for (let i = 0; i < weeks * 7; i++) { const d = addDays(day, i); if (wanted.includes(dt(d).getDay())) dates.push(d); }
+    if (!weeks) { okd(await sb.from('shared_plans').insert({ members: [me, ...inv], name: r.name, items: shareItems(r), days: wanted })); closeSheet(); toast('Shared workout saved'); await loadFriends(); return render(); }
     const series = dates.length > 1 ? uid() : null, items = r.items.map(x => ({ type: x.t, ex: x.ex, sets: x.sets, reps: x.reps }));
     okd(await sb.from('sessions').insert(dates.map(d => ({ day: d, title: r.name, items, invited: inv, series })))); closeSheet(); toast(dates.length > 1 ? `${dates.length} workouts planned` : 'Plan saved. It’s on your friends’ Today screen.'); await loadFriends(); },
   async coming(b) { const p = FR.plans.find(x => String(x.id) === b.dataset.i), yes = (p.declined || []).includes(me); okd(await sb.rpc('set_coming', { session: p.id, coming: yes })); closeSheet(); toast(yes ? 'You’re in' : 'Marked as not coming'); await loadFriends(); render(); },
   delSeries(b) { const i = b.dataset.i; confirmSheet('Delete all repeats?', 'Every upcoming day in this plan disappears for everyone.', 'Delete all', async () => { okd(await sb.from('sessions').delete().eq('series', i).gte('day', today())); await loadFriends(); render(); }); },
+  newShared(b) {
+    if (db.sample) return toast('This works once you have an account.'); if (!FR.friends.length) return toast('Add a friend first.'); if (!routines().length) return toast('Make a routine first, then share it.');
+    sheet(`<div class="in"><h2>Make a shared workout</h2><label class="f">Routine<select id="prt">${routines().map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select></label><h3>With</h3>${FR.friends.map(f => `<label class="row sp"><span>${esc(f.name)}</span><input type="checkbox" class="inv" value="${esc(f.id)}" ${b.dataset.i === f.id ? 'checked' : ''}></label>`).join('')}<h3>Fixed days (optional)</h3>${dayBoxes()}<button class="btn go full" data-a="saveShared">Save</button><button class="btn full" data-a="close">Cancel</button></div>`, true);
+  },
+  async saveShared() { const r = routine($('prt').value), inv = [...document.querySelectorAll('.inv:checked')].map(x => x.value), days = [...document.querySelectorAll('.rep:checked')].map(x => +x.value); if (!inv.length) return toast('Choose at least one friend.'); okd(await sb.from('shared_plans').insert({ members: [me, ...inv], name: r.name, items: shareItems(r), days })); closeSheet(); toast('Shared workout saved'); await loadFriends(); render(); },
+  openShared(b) { sharedView(b.dataset.i); },
+  startShared(b) { const p = FR.shared.find(x => x.id === b.dataset.i); closeSheet(); startWith(p.name, p.items.map(x => mkItem(x.ex, x.type, x)), { shared: p.id }); },
+  async shDay(b) { const p = FR.shared.find(x => x.id === b.dataset.i), n = +b.dataset.n, days = p.days.includes(n) ? p.days.filter(x => x !== n) : [...p.days, n]; okd(await sb.from('shared_plans').update({ days }).eq('id', p.id)); await loadFriends(); render(); sharedView(p.id); },
+  async skip(b) { const plan = b.dataset.i, day = b.dataset.d, p = FR.shared.find(x => x.id === plan); okd(await (isOut(p, day, me) ? sb.from('shared_skips').delete().eq('plan', plan).eq('day', day).eq('user_id', me) : sb.from('shared_skips').insert({ plan, day }))); await loadFriends(); render(); sharedView(plan); },
+  endShared(b) { const i = b.dataset.i; confirmSheet('Stop sharing this?', 'It disappears for everyone in it. Logged workouts stay.', 'Stop sharing', async () => { okd(await sb.from('shared_plans').delete().eq('id', i)); await loadFriends(); render(); }); },
   openPlan(b) { const p = FR.plans.find(x => String(x.id) === b.dataset.i); if (p) planView(p); }, startPlan(b) { const p = FR.plans.find(x => String(x.id) === b.dataset.i); startWith(p.title, (p.items || []).map(x => mkItem(x.ex, x.type, x)), { plan: p.id }); },
   delPlan(b) { const i = b.dataset.i; confirmSheet('Delete this plan?', 'It disappears for everyone you invited.', 'Delete plan', async () => { okd(await sb.from('sessions').delete().eq('id', i)); await loadFriends(); }); },
   // settings
@@ -673,6 +715,7 @@ document.addEventListener('input', e => { // saves as you type, without redrawin
 document.addEventListener('change', async e => {
   const t = e.target, d = t.dataset;
   if (d.k === 'w' && S()) { const w = S().items[d.i]?.sets[d.j]?.w, l = $('load' + d.i); if (l && w != null) { l.textContent = loadText(w); $('bar' + d.i).innerHTML = barSvg(w); } return; }
+  if (d.shr) { const r = routine(t.value); if (!r) return; try { okd(await sb.from('shared_plans').update({ items: shareItems(r), name: r.name }).eq('id', d.shr)); toast('Exercises updated'); await loadFriends(); render(); sharedView(d.shr); } catch (x) { toast(plain(x)); } return; }
   if (d.bar) { const n = num(t.value); if (n == null || n < 0 || n > (d.bar === 'barKg' ? 100 : 220)) toast('Enter the bar’s weight.'); else setPref({ [d.bar]: rnd(n) }); return render(); }
   if (d.p) { setPref({ [d.p]: t.type === 'checkbox' ? t.checked : t.value }); return awake(); }
   if (d.share) { const on = t.checked; try { okd(await (on ? sb.from('shares').upsert({ owner: me, viewer: d.share }) : sb.from('shares').delete().eq('owner', me).eq('viewer', d.share))); toast(on ? 'Sharing on' : 'Sharing off'); } catch (x) { t.checked = !on; toast(plain(x)); } return; }
@@ -687,6 +730,10 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.matches('.set input')) return; e.preventDefault(); const r = e.target.closest('.set'), L = [...r.querySelectorAll('input')], n = L[L.indexOf(e.target) + 1]; if (n) n.focus(); else r.querySelector('.tick').click(); });
+let swipe = null, swiped = 0;
+document.addEventListener('pointerdown', e => { swipe = e.target.closest('.rest, .mini') ? { x: e.clientX, y: e.clientY } : null; });
+document.addEventListener('pointerup', e => { if (swipe && e.clientX - swipe.x > 60 && Math.abs(e.clientY - swipe.y) < 50) { swiped = Date.now(); act.tuck(); } swipe = null; });
+document.addEventListener('click', e => { if (Date.now() - swiped < 300) { e.stopPropagation(); e.preventDefault(); } }, true);
 addEventListener('resize', () => { if (db && ui.v === 'exercise') drawChart(); });
 addEventListener('online', () => { if (acct()) { if (me) later(300); else connect(); } });
 document.addEventListener('visibilitychange', () => {
