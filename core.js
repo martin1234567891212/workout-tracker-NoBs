@@ -25,7 +25,9 @@ const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0
 const today = () => iso(new Date());
 const dt = s => new Date(s + 'T12:00');
 const addDays = (s, n) => { const d = dt(s); d.setDate(d.getDate() + n); return iso(d); };
-const weekOf = s => addDays(s, -((dt(s).getDay() + 6) % 7));
+const WEEK1 = LANG === 'he' ? 0 : 1; // the week starts on Sunday in Israel, Monday elsewhere
+const WEEK = [0, 1, 2, 3, 4, 5, 6].map(i => (i + WEEK1) % 7), lead = s => (dt(s).getDay() - WEEK1 + 7) % 7;
+const weekOf = s => addDays(s, -lead(s));
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const nice = s => {
   const t = today();
@@ -70,7 +72,14 @@ let db = null; // the open account, or 'guest', or 'demo'
 const acct = () => !!db && db.uid !== 'guest' && db.uid !== 'demo';
 const P = () => { if (!db) return DEF; if (P.src !== db.prefs) { P.src = db.prefs; P.val = { ...DEF, ...db.prefs }; } return P.val; };
 const save = () => { if (db) store.set('db:' + db.uid, db); };
-function setPref(o) { db.prefs = { ...db.prefs, ...o }; db.prefsDirty = true; save(); later(); }
+const planStart = wd => db.prefs.since?.[wd] || db.rows.filter(r => !r.deleted).reduce((a, r) => r.day < a ? r.day : a, today());
+function setPref(o) {
+  if (o.sched) { // remember when each weekday was first planned, so earlier days aren't marked as missed
+    const old = db.prefs.sched || {}, since = { ...db.prefs.since };
+    for (const d in o.sched) if (o.sched[d] && !old[d]) since[d] = today();
+    o = { ...o, since };
+  }
+  db.prefs = { ...db.prefs, ...o }; db.prefsDirty = true; save(); later(); }
 function touch() { cache = null; save(); }
 
 /* ---------- history: rows into workouts, records and stats ---------- */

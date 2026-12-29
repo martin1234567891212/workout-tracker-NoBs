@@ -456,7 +456,46 @@ Wed|ד׳
 Thu|ה׳
 Fri|ו׳
 Sat|ש׳
+Coleman back and shoulders 1|Coleman גב וכתפיים 1
+Coleman legs 1|Coleman רגליים 1
+Coleman chest and triceps 1|Coleman חזה ותלת ראשי 1
+Coleman back and shoulders 2|Coleman גב וכתפיים 2
+Coleman legs 2|Coleman רגליים 2
+Coleman chest and triceps 2|Coleman חזה ותלת ראשי 2
+Yates chest and biceps|Yates חזה ודו ראשי
+Yates back|Yates גב
+Yates shoulders and triceps|Yates כתפיים ותלת ראשי
+Yates legs|Yates רגליים
+Cutler chest|Cutler חזה
+Cutler back|Cutler גב
+Cutler arms|Cutler ידיים
+Cutler shoulders and calves|Cutler כתפיים ותאומים
+Cutler legs|Cutler רגליים
+Bumstead back|Bumstead גב
+Bumstead chest and biceps|Bumstead חזה ודו ראשי
+Bumstead hamstrings and glutes|Bumstead ירך אחורית וישבן
+Bumstead shoulders and triceps|Bumstead כתפיים ותלת ראשי
+Bumstead quads and calves|Bumstead ארבע ראשי ותאומים
+Ronnie Coleman six-day split|Ronnie Coleman: שישה ימים
+Dorian Yates four-day split|Dorian Yates: ארבעה ימים
+Jay Cutler five-day split|Jay Cutler: חמישה ימים
+Chris Bumstead five-day split|Chris Bumstead: חמישה ימים
+Every muscle twice a week, heavy and with many sets.|כל שריר פעמיים בשבוע, כבד ועם הרבה סטים.
+One hard session for each part of the body.|אימון קשה אחד לכל חלק בגוף.
+One part of the body a day, with two rest days.|חלק גוף אחד ביום, עם שני ימי מנוחה.
+Five days with a lot of sets.|חמישה ימים עם הרבה סטים.
+Based on the split described by SetForSet. The exercises are typical picks, not a record of his own sessions, and the volume here is much lower than his.|מבוסס על החלוקה ש-SetForSet מתאר. התרגילים הם בחירות טיפוסיות ולא תיעוד של האימונים שלו, והנפח כאן נמוך בהרבה משלו.
+Based on a Blood and Guts style routine published by Generation Iron in 2024. The weekdays are our choice.|מבוסס על תוכנית בסגנון Blood and Guts ש-Generation Iron פרסם ב-2024. את ימי השבוע בחרנו אנחנו.
+Based on a typical week as described by Fitness Volt, shortened here. He changed his training over time.|מבוסס על שבוע טיפוסי לפי Fitness Volt, בקיצור. הוא שינה את האימונים עם הזמן.
+Based on a week described by Sportskeeda, shortened here. It is one version of his training, which changes through the season.|מבוסס על שבוע לפי Sportskeeda, בקיצור. זו גרסה אחת של האימונים שלו, שמשתנים לאורך העונה.
+Search exercises|חיפוש תרגילים
+8 characters or more.|לפחות 8 תווים.
+Easy run|ריצה קלה
+Push day|יום דחיפה
+Seat height 4, slow on the way down|גובה מושב 4, לאט בדרך למטה
+Legs with Priya|יום רגליים עם Priya
 Add interval|הוספת אינטרוול
+How to do it|איך עושים
 kg and km|ק״ג וק״מ
 lb and miles|פאונד ומיילים
 15 seconds less|פחות 15 שניות
@@ -744,6 +783,7 @@ Object.assign(NOUN, { day: ['יום', 'ימים'], week: ['שבוע', 'שבוע�
 // sentences with something filled in, looked up by the Norwegian version of the same sentence
 const by = new Map(pairs(`$1 $2|$1 $2
 $1, $2 dager|$1, $2 ימים
+, $1 per $2|, $1/$2
 $1 (pause $2 til $3 s)|$1 (מנוחה $2 עד $3 ש׳)
 $1 (pause $2 s)|$1 (מנוחה $2 ש׳)
 $1, intervall $2|$1, אינטרוול $2
@@ -799,7 +839,7 @@ Fant ikke «$1».|לא נמצא “$1”.
 og $1 til|ועוד $1
 $1 og $2 til|$1 ועוד $2
 $1, $2 dager i uka|$1, $2 ימים בשבוע
-Marineblå uker nådde målet på $1. Datoene er mandager.|שבועות בכחול השיגו את היעד של $1. התאריכים הם ימי שני.
+Marineblå uker nådde målet på $1. Datoene er mandager.|שבועות בכחול השיגו את היעד של $1. התאריכים הם ימי ראשון.
 Ingenting for $1 i den perioden.|אין נתונים ל$1 בתקופה הזו.
 Vekt i $1.|משקל ב-$1.
 Din beste noensinne. Vekt i $1.|השיא שלכם. משקל ב-$1.

@@ -651,7 +651,46 @@ Wednesday|onsdag
 Thursday|torsdag
 Friday|fredag
 Saturday|lørdag
+Coleman back and shoulders 1|Coleman rygg og skuldre 1
+Coleman legs 1|Coleman bein 1
+Coleman chest and triceps 1|Coleman bryst og triceps 1
+Coleman back and shoulders 2|Coleman rygg og skuldre 2
+Coleman legs 2|Coleman bein 2
+Coleman chest and triceps 2|Coleman bryst og triceps 2
+Yates chest and biceps|Yates bryst og biceps
+Yates back|Yates rygg
+Yates shoulders and triceps|Yates skuldre og triceps
+Yates legs|Yates bein
+Cutler chest|Cutler bryst
+Cutler back|Cutler rygg
+Cutler arms|Cutler armer
+Cutler shoulders and calves|Cutler skuldre og legger
+Cutler legs|Cutler bein
+Bumstead back|Bumstead rygg
+Bumstead chest and biceps|Bumstead bryst og biceps
+Bumstead hamstrings and glutes|Bumstead bakside lår og rumpe
+Bumstead shoulders and triceps|Bumstead skuldre og triceps
+Bumstead quads and calves|Bumstead framside lår og legger
+Ronnie Coleman six-day split|Ronnie Coleman: seks dager
+Dorian Yates four-day split|Dorian Yates: fire dager
+Jay Cutler five-day split|Jay Cutler: fem dager
+Chris Bumstead five-day split|Chris Bumstead: fem dager
+Every muscle twice a week, heavy and with many sets.|Hver muskel to ganger i uka, tungt og med mange sett.
+One hard session for each part of the body.|Én hard økt for hver del av kroppen.
+One part of the body a day, with two rest days.|Én kroppsdel om dagen, med to hviledager.
+Five days with a lot of sets.|Fem dager med mange sett.
+Based on the split described by SetForSet. The exercises are typical picks, not a record of his own sessions, and the volume here is much lower than his.|Bygger på oppdelingen SetForSet beskriver. Øvelsene er typiske valg, ikke en logg fra hans egne økter, og det er langt færre sett her enn han tok.
+Based on a Blood and Guts style routine published by Generation Iron in 2024. The weekdays are our choice.|Bygger på et program i Blood and Guts-stil som Generation Iron publiserte i 2024. Ukedagene har vi valgt.
+Based on a typical week as described by Fitness Volt, shortened here. He changed his training over time.|Bygger på en typisk uke slik Fitness Volt beskriver den, forkortet her. Han endret treningen over tid.
+Based on a week described by Sportskeeda, shortened here. It is one version of his training, which changes through the season.|Bygger på en uke Sportskeeda beskriver, forkortet her. Det er én versjon av treningen hans, som endres gjennom sesongen.
+Search exercises|Søk i øvelser
+8 characters or more.|Minst 8 tegn.
+Easy run|Rolig løpetur
+Push day|Pressdag
+Seat height 4, slow on the way down|Setehøyde 4, rolig ned
+Legs with Priya|Beindag med Priya
 Add interval|Legg til intervall
+How to do it|Slik gjør du
 kg and km|kg og km
 lb and miles|lb og engelske mil
 15 seconds less|15 sekunder mindre
@@ -709,11 +748,11 @@ machine|maskin
 bodyweight|kroppsvekt
 your exercise|din øvelse
 Upper and lower|Overkropp og underkropp
-Push, pull, legs|Push, pull, bein
+Push, pull, legs|Press, trekk, bein
 Dumbbells only|Bare manualer
 No equipment|Uten utstyr
-David Laid push, pull, legs|David Laid: push, pull, bein
-Arnold six-day split|Arnolds seksdagers opplegg
+David Laid push, pull, legs|David Laid: press, trekk, bein
+Arnold six-day split|Arnold: seks dager
 New to lifting|Ny med vekter
 Some experience|Litt erfaring
 Home or busy gym|Hjemme eller fullt senter
@@ -754,6 +793,7 @@ Laid pull 2|Laid trekk 2
 Arnold chest, back, legs|Arnold bryst, rygg, bein
 Arnold shoulders, arms|Arnold skuldre, armer`.split('\n')) { const [en, no] = l.split('|'); if (!DICT.has(en)) DICT.set(en, no); }
 const RULES = [
+  [/^, (.+) per (km|mile)$/, ', $1 per $2'],
   [/^(.+), (\d+) days$/, '$1, $2 dager'],
   [/^(.+?) (\d+x\d+.*)$/, '$1 $2'],
   [/^(.+) \(rest (\d+) to (\d+) s\)$/, '$1 (pause $2 til $3 s)'], [/^(.+) \(rest (\d+) s\)$/, '$1 (pause $2 s)'], [/^(Minutes|Distance|Rest), interval (\d+)$/, '$1, intervall $2'],
