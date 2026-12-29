@@ -65,6 +65,7 @@ nav button{display:grid;justify-items:center;gap:2px;min-height:52px;align-conte
 /* sheets */
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:none;margin:auto auto 0;border-radius:16px 16px 0 0;max-height:92dvh;overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(0,0,0,.55)}dialog .in{padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px}dialog.tall{height:92dvh}
+[dir=rtl] svg{direction:ltr}[dir=rtl] .flag{margin:0 0 0 8px}[dir=rtl] :is([data-a=back],[data-a=mon]) svg{transform:scaleX(-1)}[dir=rtl] .prev{direction:ltr}
 dialog.mid{margin:auto;width:min(340px,calc(100% - 32px));border-radius:16px;text-align:center}
 .btn.pick{display:grid;justify-items:center;gap:10px;padding:18px 8px;height:auto}
 .flag{width:54px;height:38px;border-radius:4px}.seg .flag{width:22px;height:15px;border-radius:2px;margin-right:8px;vertical-align:-2px}
