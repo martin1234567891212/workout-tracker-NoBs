@@ -423,8 +423,8 @@ Time|Tid
 Add to calendar|Legg i kalenderen
 Your data|Dine data
 Export for a spreadsheet|Eksporter til regneark
-Download a backup|Last ned sikkerhetskopi
-Restore a backup|Gjenopprett sikkerhetskopi
+Download a backup|Last ned en kopi
+Restore a backup|Hent tilbake en kopi
 Delete all my workouts|Slett alle øktene mine
 Account|Konto
 One day|Én dag
@@ -444,7 +444,7 @@ Change password|Bytt passord
 Log out|Logg ut
 Delete my account|Slett kontoen min
 You’re looking at a sample account.|Du ser på en eksempelkonto.
-Your workouts are only on this phone. Create an account to back them up.|Øktene ligger bare på denne mobilen. Lag en konto for å ta sikkerhetskopi.
+Your workouts are only on this phone. Create an account to back them up.|Øktene ligger bare på denne mobilen. Lag en konto for å lagre dem på nett.
 Choose a new password|Velg nytt passord
 New password|Nytt passord
 Save password|Lagre passordet
@@ -572,11 +572,11 @@ Use 8 characters or more.|Bruk minst 8 tegn.
 Password changed|Passordet er byttet
 Log out now?|Logge ut nå?
 You have a workout in progress. If you log out you’ll lose it.|Du har en økt i gang. Logger du ut, mister du den.
-Some changes haven’t been backed up yet. If you log out you’ll lose them.|Noen endringer er ikke sikkerhetskopiert. Logger du ut, mister du dem.
+Some changes haven’t been backed up yet. If you log out you’ll lose them.|Noen endringer er ikke lagret på nett. Logger du ut, mister du dem.
 Log out anyway|Logg ut likevel
 Stay logged in|Forbli innlogget
 Delete your account?|Slette kontoen?
-This removes your account, workouts, routines and friends for good. It can’t be undone. Download a backup first if you want one.|Dette sletter konto, økter, rutiner og venner for godt. Det kan ikke angres. Last ned en sikkerhetskopi først hvis du vil.
+This removes your account, workouts, routines and friends for good. It can’t be undone. Download a backup first if you want one.|Dette sletter konto, økter, rutiner og venner for godt. Det kan ikke angres. Last ned en kopi først hvis du vil.
 Account deleted|Kontoen er slettet
 There’s nothing to delete.|Det er ingenting å slette.
 Delete all your workouts?|Slette alle øktene?
@@ -588,12 +588,12 @@ Exercises updated|Øvelsene er oppdatert
 Enter the bar’s weight.|Skriv inn vekten på stanga.
 Sharing on|Deling på
 Sharing off|Deling av
-That file isn’t a Spotter backup.|Den filen er ikke en Spotter-sikkerhetskopi.
+That file isn’t a Spotter backup.|Den filen er ikke en Spotter-kopi.
 No workouts found in that file.|Fant ingen økter i filen.
-You already have everything in that backup.|Du har allerede alt i den sikkerhetskopien.
-Restore this backup?|Gjenopprette denne kopien?
-Restore|Gjenopprett
-Backup restored|Sikkerhetskopien er gjenopprettet
+You already have everything in that backup.|Du har allerede alt i den kopien.
+Restore this backup?|Hente tilbake denne kopien?
+Restore|Hent tilbake
+Backup restored|Kopien er hentet tilbake
 Imported plan|Importert plan
 Import a plan|Importer en plan
 Choose a PDF or text file, or paste the plan below. You check it before anything is saved.|Velg en PDF eller tekstfil, eller lim inn planen under. Du sjekker den før noe lagres.
@@ -612,8 +612,8 @@ Reading the file…|Leser filen …
 No text found. A scanned or photographed PDF can’t be read.|Fant ingen tekst. En skannet eller fotografert PDF kan ikke leses.
 File read. Tap “Read the plan”.|Filen er lest. Trykk «Les planen».
 Couldn’t read that file. Check your connection, or paste the text instead.|Klarte ikke å lese filen. Sjekk nettet, eller lim inn teksten.
-Log in again to back up.|Logg inn igjen for å sikkerhetskopiere.
-This phone can’t save any more data. Download a backup in Settings.|Mobilen kan ikke lagre mer. Last ned en sikkerhetskopi i Innstillinger.
+Log in again to back up.|Logg inn igjen for å lagre på nett.
+This phone can’t save any more data. Download a backup in Settings.|Mobilen kan ikke lagre mer. Last ned en kopi i Innstillinger.
 Heaviest ever|Tyngste noensinne
 Strongest set ever|Sterkeste sett noensinne
 Most weight ever|Mest vekt noensinne
@@ -636,12 +636,12 @@ Bring your workouts with you?|Ta med øktene dine?
 Add them|Legg til
 Not now|Ikke nå
 Switched account|Byttet konto
-One workout couldn’t be backed up. Open it, check the numbers and save it again.|Én økt kunne ikke sikkerhetskopieres. Åpne den, sjekk tallene og lagre på nytt.
+One workout couldn’t be backed up. Open it, check the numbers and save it again.|Én økt kunne ikke lagres på nett. Åpne den, sjekk tallene og lagre på nytt.
 Sample account|Eksempelkonto
 Saved on this phone only|Lagret bare på denne mobilen
-Backing up|Sikkerhetskopierer
-Saved on this phone, not backed up yet|Lagret på mobilen, ikke sikkerhetskopiert ennå
-All workouts backed up|Alle økter er sikkerhetskopiert
+Backing up|Lagrer
+Saved on this phone, not backed up yet|Lagret på mobilen, ikke på nett ennå
+All workouts backed up|Alle økter er lagret
 Effort|Innsats
 Warm-up|Oppvarming
 Sunday|søndag
