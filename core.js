@@ -222,7 +222,7 @@ async function onAuth(ev, s) {
   }
   entering = enter().finally(() => entering = null); return entering;
 }
-let recovering = false;
+let recovering = /type=recovery/.test(location.hash); // known at once, so nothing draws over the new-password box
 async function enter() { // the first time this account opens on this phone
   let p;
   try {

@@ -499,6 +499,7 @@ Show exercise|הצגת התרגיל
 Remove exercise|הסרת התרגיל
 km/h|קמ״ש
 Speed|מהירות
+That link has expired or has already been used. Send a new one.|הקישור פג תוקף או שכבר נעשה בו שימוש. שלחו קישור חדש.
 Add interval|הוספת אינטרוול
 How to do it|איך עושים
 kg and km|ק״ג וק״מ

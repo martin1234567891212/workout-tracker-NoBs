@@ -923,19 +923,19 @@ document.addEventListener('change', async e => {
 
 /* ---------- start ---------- */
 async function connect() {
-  try { await loadSupa(); const s = okd(await sb.auth.getSession()).session; if (s) await onAuth('SIGNED_IN', s); else if (acct()) { syncErr = 'Log in again to back up.'; drawSync(); } }
+  try { await loadSupa(); const s = okd(await sb.auth.getSession()).session; if (s && recovering) newPassword(); else if (s) await onAuth('SIGNED_IN', s); else if (acct()) { syncErr = 'Log in again to back up.'; drawSync(); } }
   catch (e) { syncErr = plain(e); drawSync(); }
 }
 function boot() {
   const last = store.get('last');
   if (EMBED || location.hash === '#demo') { const d = store.get('db:demo'); if (!d) act.demo(); else { db = d; db.edit = null; applyTheme(); loadFriends(); render(); } }
   else if (last && store.get('db:' + last)) { openDb(last); if (db.sample) loadFriends(); if (db.uid === 'guest' && !db.ready) setup(); else render(); if (acct()) connect(); }
-  else { welcome(); let signedIn = /access_token|code=|type=recovery/.test(location.href); try { signedIn ||= Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch { } if (signedIn) connect(); }
+  else { welcome(); let signedIn = /access_token|code=|type=recovery/.test(location.href); try { signedIn ||= Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch { } if (signedIn) connect(); if (/error_code=otp_expired|error=access_denied/.test(location.hash)) welcome('reset', 'That link has expired or has already been used. Send a new one.'); }
   if (!EMBED && 'serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 Object.assign(act, { lang(b) { save(); setLang(b.dataset.v); } });
 boot();
-if (!LANG && !EMBED && location.hash !== '#demo' && !store.get('langAsked') && !store.get('last')) { // brand new people only, once; anyone already using the app changes it in Settings
+if (!LANG && !EMBED && !/type=recovery|error=/.test(location.hash) && location.hash !== '#demo' && !store.get('langAsked') && !store.get('last')) { // brand new people only, once; anyone already using the app changes it in Settings
   store.set('langAsked', 1);
   sheet(`<div class="in" translate="no"><h2>Choose language<br>Velg språk</h2><div class="two">${FLAGS.filter(x => x[0] !== 'he').map(([v, n, f]) => `<button class="btn pick" data-a="lang" data-v="${v}">${f}${n}</button>`).join('')}</div></div>`);
   $('sheet').className = 'mid';

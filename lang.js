@@ -695,6 +695,7 @@ Remove exercise|Fjern øvelsen
 km/h|km/t
 mph|mph
 Speed|Fart
+That link has expired or has already been used. Send a new one.|Lenken er utløpt eller allerede brukt. Send en ny.
 Add interval|Legg til intervall
 How to do it|Slik gjør du
 kg and km|kg og km
